@@ -8,27 +8,20 @@
   <link rel="icon" href="{% static 'favicon.ico' %}" sizes="any">
   <link rel="apple-touch-icon" href="{% static 'apple-touch-icon.png' %}">
   <script src="https://cdn.tailwindcss.com"></script>
-  {% include "partials/theme_vars.html" %}
   <style>
-    /* Значения по умолчанию, если настройки ещё не созданы */
+    /* ===== Тёмная (по умолчанию) ===== */
     :root, [data-theme="dark"] {
       --bg:#0f0d0b; --surface:#1f1a15; --text:#ffffff; --muted:#d4c9b8;
       --line:#3d352d; --accent:#e0b084; --accent-text:#0f0d0b;
+      --radius:.75rem; --shadow:0 10px 30px -12px rgba(0,0,0,.6);
     }
+    /* ===== Светлая ===== */
     [data-theme="light"] {
       --bg:#faf7f2; --surface:#ffffff; --text:#2b2620; --muted:#6f6558;
       --line:#e8e0d4; --accent:#9c6b3f; --accent-text:#ffffff;
+      --shadow:0 10px 30px -12px rgba(0,0,0,.12);
     }
-    :root {
-      --radius:.75rem; --shadow-blur:30px; --font-size:1rem;
-      --content-width:672px; --card-padding:1.25rem;
-      --image-height:16rem; --title-size:1.25rem;
-      --shadow:0 10px var(--shadow-blur) -12px rgba(0,0,0,.6);
-    }
-    [data-theme="light"] { --shadow:0 10px var(--shadow-blur) -12px rgba(0,0,0,.12); }
-    .wrap { max-width:var(--content-width); margin-left:auto; margin-right:auto; }
-    .wrap--wide { max-width:calc(var(--content-width) + 2 * 272px + 2 * 1.5rem); margin-left:auto; margin-right:auto; }
-    body { background:var(--bg); color:var(--text); font-size:var(--font-size); line-height:1.6; }
+    body { background:var(--bg); color:var(--text); font-size:1rem; line-height:1.6; }
     header { border-bottom:1px solid var(--line); }
     .logo { color:var(--text); font-weight:600; } .logo span { color:var(--muted); }
     nav a { color:var(--muted); } nav a:hover { color:var(--text); }
@@ -40,11 +33,11 @@
       overflow:hidden; transition:box-shadow .2s, transform .2s, border-color .2s;
     }
     .post-card--clickable:hover { box-shadow:var(--shadow); transform:translateY(-3px); }
-    .post-card__media img { width:100%; height:var(--image-height); object-fit:cover; display:block; transition:transform .5s; }
+    .post-card__media img { width:100%; height:16rem; object-fit:cover; display:block; transition:transform .5s; }
     .post-card--clickable:hover .post-card__media img { transform:scale(1.03); }
-    .post-card__body { padding:var(--card-padding) calc(var(--card-padding) + .25rem) calc(var(--card-padding) + .25rem); }
+    .post-card__body { padding:1.25rem 1.5rem 1.5rem; }
     .post-card__meta { display:flex; justify-content:space-between; gap:1rem; font-size:.8125rem; color:var(--muted); margin-bottom:.5rem; }
-    .post-card__title { font-size:var(--title-size); font-weight:700; letter-spacing:-.01em; margin-bottom:.5rem; line-height:1.3; color:var(--text); }
+    .post-card__title { font-size:1.25rem; font-weight:700; letter-spacing:-.01em; margin-bottom:.5rem; line-height:1.3; color:var(--text); }
     .post-card__excerpt { color:var(--muted); line-height:1.6; white-space:pre-line; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
     .post-card__content { color:var(--text); line-height:1.7; white-space:pre-line; }
     .post-card__link { color:inherit; text-decoration:none; display:block; }
@@ -83,42 +76,22 @@
     .theme-toggle::before { content:"☀"; }
     [data-theme="light"] .theme-toggle::before { content:"☾"; }
 
-    /* ===== Сайдбары ===== */
-    .layout { display:grid; grid-template-columns:16.5rem minmax(0,1fr) 16.5rem; gap:1.5rem; align-items:start; }
-    .layout--left { grid-template-columns:16.5rem minmax(0,1fr); }
-    .sidebar { position:sticky; top:1.5rem; display:flex; flex-direction:column; gap:1.25rem; }
-    .side-card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1.1rem 1.25rem; }
-    .side-card h3 { font-size:.8125rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:.6rem; }
-    .side-card p { font-size:.875rem; color:var(--muted); line-height:1.55; }
-    .side-stats { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; }
-    .side-stat { text-align:center; background:var(--bg); border:1px solid var(--line); border-radius:.5rem; padding:.5rem .25rem; }
-    .side-stat b { display:block; font-size:1.125rem; color:var(--text); }
-    .side-stat span { font-size:.6875rem; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
-    .side-banner { border-color:var(--accent); }
-    .side-banner a { color:var(--accent); font-size:.875rem; font-weight:600; text-decoration:none; }
-    .side-banner a:hover { text-decoration:underline; }
-
     /* ===== Мобильная адаптация ===== */
-    @media (max-width: 1100px) {
-      .layout, .layout--left { grid-template-columns:minmax(0,1fr); }
-      .sidebar { position:static; }
-      .sidebar--left { order:-1; }
-    }
     @media (max-width: 640px) {
-      body { font-size:calc(var(--font-size) - .0625rem); }
-      header .wrap { padding-left:1rem; padding-right:1rem; }
+      body { font-size:.9375rem; }
+      header .max-w-2xl { padding-left:1rem; padding-right:1rem; }
       header .flex { flex-wrap:wrap; gap:.75rem; }
       nav { order:3; width:100%; display:flex; justify-content:center; gap:1rem; padding-top:.5rem; border-top:1px solid var(--line); }
       .logo { font-size:1.25rem; }
       main { padding-left:1rem; padding-right:1rem; padding-top:1.5rem; padding-bottom:1.5rem; }
       .post-card__body { padding:1rem; }
-      .post-card__media img { height:calc(var(--image-height) * .75); }
-      .post-card__title { font-size:calc(var(--title-size) * .9); }
+      .post-card__media img { height:12rem; }
+      .post-card__title { font-size:1.125rem; }
       .post-card__meta { flex-direction:column; gap:.25rem; }
       main form { padding:1rem; max-width:100%; }
     }
     @media (max-width: 380px) {
-      .post-card__media img { height:calc(var(--image-height) * .6); }
+      .post-card__media img { height:10rem; }
       .post-card__title { font-size:1rem; }
     }
   </style>
@@ -126,13 +99,12 @@
 <body class="font-sans">
 
   <header>
-    <div class="wrap px-4 py-6 flex items-center justify-between">
+    <div class="max-w-2xl mx-auto px-4 py-6 flex items-center justify-between">
       <a href="/" class="logo text-xl tracking-tight">Yukko<span>_blog</span></a>
       <div class="flex items-center gap-4">
         <nav class="text-sm space-x-4">
           {% if user.is_authenticated %}
             <span class="text-sm" style="color:var(--muted)">{{ user.email }}</span>
-            {% if user.is_staff %}<a href="/studio/">🎨 Дизайн</a>{% endif %}
             <a href="{% url 'account_logout' %}">Выйти</a>
           {% else %}
             <a href="{% url 'account_login' %}">Войти</a>
@@ -144,7 +116,7 @@
     </div>
   </header>
 
-  <main class="wrap px-4 py-8">
+  <main class="max-w-2xl mx-auto px-4 py-8">
     {% if messages %}
       <div class="mb-6 space-y-1">
         {% for m in messages %}

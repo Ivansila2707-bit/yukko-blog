@@ -2,22 +2,9 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.models import User
 from django.utils.html import format_html
-from .models import Post, Comment, SiteSettings
-
+from .models import Post
+from .models import Comment
 admin.site.register(Comment)
-
-
-@admin.register(SiteSettings)
-class SiteSettingsAdmin(admin.ModelAdmin):
-    list_display = ('__str__', 'dark_accent', 'light_accent', 'radius', 'content_width')
-
-    def has_add_permission(self, request):
-        # singleton: нельзя создать вторую запись
-        return not SiteSettings.objects.exists()
-
-    def has_delete_permission(self, request, obj=None):
-        return False
-
 # --- Посты ---
 @admin.register(Post)
 class PostAdmin(admin.ModelAdmin):
