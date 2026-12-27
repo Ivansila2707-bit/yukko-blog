@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block head_title %}Студия дизайна — Yukko blog{% endblock %}
+
+{% block content %}
+<style>
+  .studio { display:grid; grid-template-columns:minmax(0,1fr) 22rem; gap:1.5rem; align-items:start; }
+  @media (max-width:1100px){ .studio { grid-template-columns:minmax(0,1fr); } }
+  .panel { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:1.25rem 1.5rem; margin-bottom:1.25rem; max-width:none; }
+  .panel h2 { font-size:1rem; font-weight:700; color:var(--text); margin-bottom:.75rem; border-bottom:1px solid var(--line); padding-bottom:.5rem; }
+  .field { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin:.5rem 0 !important; }
+  .field label { margin:0 !important; flex:1; }
+  .field input[type=color] { width:3rem; height:2rem; padding:0; border:1px solid var(--line); border-radius:.375rem; background:var(--bg); cursor:pointer; }
+  .field input[type=range] { width:11rem; accent-color:var(--accent); }
+  .field .val { min-width:3.5rem; text-align:right; font-size:.8125rem; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .field input[type=text], .field textarea { flex:1; }
+  .check { display:flex; align-items:center; gap:.5rem; margin:.4rem 0; }
+  .check input { accent-color:var(--accent); }
+  .preview-frame { border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; background:var(--bg); }
+  .preview-frame iframe { width:100%; height:640px; border:0; display:block; }
+  .presets button { margin:.25rem .25rem .25rem 0; }
+  .reset-note { font-size:.8125rem; color:var(--muted); }
+</style>
+
+<h1 class="post-card__title" style="font-size:1.5rem; margin-bottom:.25rem">🎨 Студия дизайна</h1>
+<p class="reset-note mb-6">Меняйте цвета, размеры и содержимое сайдбаров. Превью обновляется на лету, а «Сохранить» применяет дизайн ко всему сайту для всех посетителей.</p>
+
+<form method="post" id="studio-form">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+
+  <div class="studio">
+    <div>
+      <div class="panel presets">
+        <h2>Готовые пресеты</h2>
+        <button type="button" data-preset="default">Кофе ☕</button>
+        <button type="button" data-preset="ocean">Океан 🌊</button>
+        <button type="button" data-preset="berry">Ягода 🍇</button>
+        <button type="button" data-preset="forest">Лес 🌲</button>
+        <button type="button" data-preset="mono">Моно ⚫</button>
+      </div>
+
+      <div class="panel">
+        <h2>Тёмная тема</h2>
+        {% for f in dark_fields %}
+          <div class="field">
+            <label>{{ f.label }}</label>
+            {{ f }}
+            {% if f.errors %}<span style="color:#ef4444; font-size:.75rem">{{ f.errors|striptags }}</span>{% endif %}
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="panel">
+        <h2>Светлая тема</h2>
+        {% for f in light_fields %}
+          <div class="field">
+            <label>{{ f.label }}</label>
+            {{ f }}
+            {% if f.errors %}<span style="color:#ef4444; font-size:.75rem">{{ f.errors|striptags }}</span>{% endif %}
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="panel">
+        <h2>Размеры и форма</h2>
+        {% for f in size_fields %}
+          <div class="field">
+            <label>{{ f.label }}</label>
+            {{ f }}
+            <span class="val" data-for="{{ f.name }}"></span>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="panel">
+        <h2>Левый сайдбар (главная)</h2>
+        <div class="field"><label>{{ form.about_title.label }}</label>{{ form.about_title }}</div>
+        <div class="field" style="align-items:flex-start"><label>{{ form.about_text.label }}</label>{{ form.about_text }}</div>
+        <div class="check">{{ form.show_tags }} <label style="margin:0">{{ form.show_tags.label }}</label></div>
+        <div class="check">{{ form.show_stats }} <label style="margin:0">{{ form.show_stats.label }}</label></div>
+      </div>
+
+      <div class="panel">
+        <h2>Правый сайдбар (главная)</h2>
+        <div class="check">{{ form.banner_enabled }} <label style="margin:0">{{ form.banner_enabled.label }}</label></div>
+        <div class="field"><label>{{ form.banner_title.label }}</label>{{ form.banner_title }}</div>
+        <div class="field" style="align-items:flex-start"><label>{{ form.banner_text.label }}</label>{{ form.banner_text }}</div>
+        <div class="field"><label>{{ form.banner_url.label }}</label>{{ form.banner_url }}</div>
+      </div>
+
+      <button type="submit" style="margin-top:0">💾 Сохранить дизайн</button>
+      <a href="/" style="margin-left:1rem; color:var(--muted)">Открыть сайт →</a>
+    </div>
+
+    <div>
+      <div class="panel" style="padding:.75rem">
+        <h2 style="border:0; padding:0; margin-bottom:.5rem">Превью</h2>
+        <div class="preview-frame">
+          <iframe id="preview" src="{% url 'post_list' %}?preview=1" title="Превью сайта"></iframe>
+        </div>
+        <p class="reset-note mt-2">Превью показывает текущие сохранённые настройки + ваши правки в реальном времени.</p>
+      </div>
+    </div>
+  </div>
+</form>
+
+<script>
+  const form = document.getElementById('studio-form');
+  const preview = document.getElementById('preview');
+  const frameDoc = () => preview.contentDocument && preview.contentDocument.documentElement;
+
+  // --- живое превью ---
+  function applyLive() {
+    const root = frameDoc();
+    if (!root) return;
+    const theme = root.getAttribute('data-theme') || 'dark';
+    form.querySelectorAll('input[type=color]').forEach(inp => {
+      const suffix = inp.name.replace(/^(dark|light)_/, '');
+      if (inp.name.startsWith(theme + '_')) root.style.setProperty('--' + suffix.replaceAll('_', '-'), inp.value);
+    });
+    const setVar = (name, value, unit) => root.style.setProperty('--' + name, value + unit);
+    ['radius','font_size','card_padding','image_height','title_size'].forEach(n => {
+      const inp = form.elements[n]; if (inp) setVar(n.replaceAll('_','-'), inp.value, 'rem');
+    });
+    if (form.elements.shadow) setVar('shadow-blur', form.elements.shadow.value, 'px');
+    if (form.elements.content_width) setVar('content-width', form.elements.content_width.value, 'px');
+  }
+
+  function reloadPreview() { applyLive(); }
+  preview.addEventListener('load', applyLive);
+  form.addEventListener('input', (e) => {
+    applyLive();
+    // подпись у слайдеров
+    if (e.target.type === 'range') {
+      const span = document.querySelector(`.val[data-for="${e.target.name}"]`);
+      if (span) span.textContent = e.target.value;
+    }
+  });
+  // подписи при загрузке
+  form.querySelectorAll('input[type=range]').forEach(r => {
+    const span = document.querySelector(`.val[data-for="${r.name}"]`);
+    if (span) span.textContent = r.value;
+  });
+
+  // --- пресеты ---
+  const PRESETS = {
+    default: { dark:{bg:'#0f0d0b',surface:'#1f1a15',text:'#ffffff',muted:'#d4c9b8',line:'#3d352d',accent:'#e0b084',accent_text:'#0f0d0b'},
+               light:{bg:'#faf7f2',surface:'#ffffff',text:'#2b2620',muted:'#6f6558',line:'#e8e0d4',accent:'#9c6b3f',accent_text:'#ffffff'} },
+    ocean:   { dark:{bg:'#081018',surface:'#101f2e',text:'#eaf4fb',muted:'#9db8cc',line:'#24405a',accent:'#5fb3e8',accent_text:'#081018'},
+               light:{bg:'#f2f8fc',surface:'#ffffff',text:'#1d2b38',muted:'#5b7285',line:'#d5e5f0',accent:'#1f7ab8',accent_text:'#ffffff'} },
+    berry:   { dark:{bg:'#140a12',surface:'#241222',text:'#fdf0fa',muted:'#cfadca',line:'#452441',accent:'#e86fb6',accent_text:'#140a12'},
+               light:{bg:'#fbf3f9',surface:'#ffffff',text:'#33202f',muted:'#7d5f78',line:'#eed7e8',accent:'#b0357f',accent_text:'#ffffff'} },
+    forest:  { dark:{bg:'#0a120c',surface:'#14231a',text:'#eef7ef',muted:'#aecbb5',line:'#274431',accent:'#6fce8f',accent_text:'#0a120c'},
+               light:{bg:'#f3f9f4',surface:'#ffffff',text:'#22352a',muted:'#5f7d68',line:'#d8eadc',accent:'#2e7d4f',accent_text:'#ffffff'} },
+    mono:    { dark:{bg:'#0a0a0a',surface:'#171717',text:'#fafafa',muted:'#a3a3a3',line:'#333333',accent:'#e5e5e5',accent_text:'#0a0a0a'},
+               light:{bg:'#fafafa',surface:'#ffffff',text:'#171717',muted:'#737373',line:'#e5e5e5',accent:'#404040',accent_text:'#ffffff'} },
+  };
+  document.querySelectorAll('[data-preset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = PRESETS[btn.dataset.preset];
+      Object.entries(p).forEach(([theme, colors]) => {
+        Object.entries(colors).forEach(([k, v]) => {
+          const inp = form.elements[theme + '_' + k];
+          if (inp) inp.value = v;
+        });
+      });
+      applyLive();
+    });
+  });
+</script>
+{% endblock %}
