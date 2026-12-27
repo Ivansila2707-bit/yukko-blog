@@ -3,7 +3,8 @@ from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.models import User
 from django.utils.html import format_html
 from .models import Post
-
+from .models import Comment
+admin.site.register(Comment)
 # --- Посты ---
 @admin.register(Post)
 class PostAdmin(admin.ModelAdmin):

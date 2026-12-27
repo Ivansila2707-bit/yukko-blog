@@ -11,7 +11,9 @@
       {% endif %}
       <div class="p-5">
         <time class="text-xs text-neutral-500">{{ post.created_at|date:"d.m.Y H:i" }}</time>
-        <h2 class="text-lg font-medium mt-1">{{ post.title }}</h2>
+        <h2 class="text-lg font-medium mt-1">
+          <a href="{% url 'post_detail' post.pk %}" class="hover:underline">{{ post.title }}</a>
+        </h2>
         <p class="text-neutral-700 mt-2 whitespace-pre-line">{{ post.content }}</p>
         <p class="text-xs text-neutral-400 mt-3">Автор: {{ post.author }}</p>
       </div>

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block head_title %}{{ post.title }} — Yukko blog{% endblock %}
+
+{% block content %}
+<article class="border border-neutral-200 rounded-lg overflow-hidden">
+  {% if post.image %}
+    <img src="{{ post.image.url }}" alt="" class="w-full h-64 object-cover">
+  {% endif %}
+  <div class="p-5">
+    <time class="text-xs text-neutral-500">{{ post.created_at|date:"d.m.Y H:i" }}</time>
+    <h1 class="text-xl font-medium mt-1">{{ post.title }}</h1>
+    <p class="text-neutral-700 mt-2 whitespace-pre-line">{{ post.content }}</p>
+    <p class="text-xs text-neutral-400 mt-3">Автор: {{ post.author }}</p>
+  </div>
+</article>
+
+<section class="mt-8">
+  <h2 class="text-lg font-medium mb-4">Комментарии ({{ comments|length }})</h2>
+
+  {% if messages %}
+    {% for m in messages %}
+      <p class="text-sm mb-2 {% if m.tags == 'error' %}text-red-600{% else %}text-green-700{% endif %}">{{ m }}</p>
+    {% endfor %}
+  {% endif %}
+
+  <div class="space-y-4 mb-6">
+    {% for c in comments %}
+      <div class="border-l-2 border-neutral-200 pl-4 py-1">
+        <p class="text-sm text-neutral-800 whitespace-pre-line">{{ c.text }}</p>
+        <p class="text-xs text-neutral-400 mt-1">{{ c.author }} · {{ c.created_at|date:"d.m.Y H:i" }}</p>
+      </div>
+    {% empty %}
+      <p class="text-sm text-neutral-500">Пока нет комментариев.</p>
+    {% endfor %}
+  </div>
+
+  {% if user.is_authenticated %}
+    {% if user.is_active %}
+      <form method="post">
+        {% csrf_token %}
+        {{ form.text }}
+        <button type="submit">Отправить</button>
+      </form>
+    {% else %}
+      <p class="text-sm text-red-600">Ваш аккаунт заблокирован.</p>
+    {% endif %}
+  {% else %}
+    <p class="text-sm text-neutral-500">
+      <a href="{% url 'account_login' %}" class="underline">Войдите</a>, чтобы оставить комментарий.
+    </p>
+  {% endif %}
+</section>
+{% endblock %}
