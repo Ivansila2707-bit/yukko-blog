@@ -3,27 +3,92 @@
 {% block head_title %}Yukko blog{% endblock %}
 
 {% block content %}
-<div class="space-y-6">
-  {% for post in posts %}
-    <article class="post-card post-card--clickable">
-      <a href="{% url 'post_detail' post.pk %}" class="post-card__link">
-        {% if post.image %}
-          <div class="post-card__media">
-            <img src="{{ post.image.url }}" alt="">
-          </div>
-        {% endif %}
-        <div class="post-card__body">
-          <div class="post-card__meta">
-            <time>{{ post.created_at|date:"d.m.Y H:i" }}</time>
-            <span>{{ post.author }}</span>
-          </div>
-          <h2 class="post-card__title">{{ post.title }}</h2>
-          <p class="post-card__excerpt">{{ post.content }}</p>
+<div class="layout">
+
+  <!-- ===== Левый сайдбар ===== -->
+  <aside class="sidebar sidebar--left">
+    {% if site_settings.about_title or site_settings.about_text %}
+      <div class="side-card">
+        <h3>{{ site_settings.about_title|default:"О блоге" }}</h3>
+        <p style="white-space:pre-line">{{ site_settings.about_text }}</p>
+      </div>
+    {% endif %}
+    {% if site_settings.show_stats %}
+      <div class="side-card">
+        <h3>Статистика</h3>
+        <div class="side-stats">
+          <div class="side-stat"><b>{{ posts|length }}</b><span>постов</span></div>
+          <div class="side-stat"><b>{{ comment_count }}</b><span>комментов</span></div>
         </div>
-      </a>
-    </article>
-  {% empty %}
-    <p class="text-neutral-500">Пока нет постов.</p>
-  {% endfor %}
+      </div>
+    {% endif %}
+    {% if site_settings.show_tags and tags %}
+      <div class="side-card">
+        <h3>Авторы</h3>
+        <div class="flex flex-wrap gap-2">
+            {% for t, count in tags %}
+            <span class="text-xs px-2 py-1 rounded-full"
+                  style="background:var(--bg); border:1px solid var(--line); color:var(--muted)">
+              {{ t }} · {{ count }}
+            </span>
+            {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </aside>
+
+  <!-- ===== Лента постов ===== -->
+  <div class="space-y-6">
+    {% for post in posts %}
+      <article class="post-card post-card--clickable">
+        <a href="{% url 'post_detail' post.pk %}" class="post-card__link">
+          {% if post.image %}
+            <div class="post-card__media">
+              <img src="{{ post.image.url }}" alt="">
+            </div>
+          {% endif %}
+          <div class="post-card__body">
+            <div class="post-card__meta">
+              <time>{{ post.created_at|date:"d.m.Y H:i" }}</time>
+              <span>{{ post.author }}</span>
+            </div>
+            <h2 class="post-card__title">{{ post.title }}</h2>
+            <p class="post-card__excerpt">{{ post.content }}</p>
+          </div>
+        </a>
+      </article>
+    {% empty %}
+      <p class="text-neutral-500">Пока нет постов.</p>
+    {% endfor %}
+  </div>
+
+  <!-- ===== Правый сайдбар ===== -->
+  <aside class="sidebar">
+    {% if site_settings.banner_enabled %}
+      <div class="side-card side-banner">
+        <h3>{{ site_settings.banner_title|default:"Заметка" }}</h3>
+        <p style="white-space:pre-line">{{ site_settings.banner_text }}</p>
+        {% if site_settings.banner_url %}
+          <p class="mt-2"><a href="{{ site_settings.banner_url }}" target="_blank" rel="noopener">Подробнее →</a></p>
+        {% endif %}
+      </div>
+    {% endif %}
+    {% if latest_comments %}
+      <div class="side-card">
+        <h3>Свежие комментарии</h3>
+        {% for c in latest_comments %}
+          <div class="mb-3 last:mb-0">
+            <p class="text-xs" style="color:var(--muted)">{{ c.author }} → <a href="{% url 'post_detail' c.post.pk %}" style="color:var(--accent); text-decoration:none">{{ c.post.title|truncatechars:28 }}</a></p>
+            <p class="text-sm" style="color:var(--text)">{{ c.text|truncatechars:80 }}</p>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    <div class="side-card">
+      <h3>Подписка</h3>
+      <p>Новые посты — прямо здесь. Заглядывайте чаще ✨</p>
+    </div>
+  </aside>
+
 </div>
 {% endblock %}
