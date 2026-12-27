@@ -3,20 +3,24 @@
 {% block head_title %}Yukko blog{% endblock %}
 
 {% block content %}
-<div class="space-y-8">
+<div class="space-y-6">
   {% for post in posts %}
-    <article class="border border-neutral-200 rounded-lg overflow-hidden">
-      {% if post.image %}
-        <img src="{{ post.image.url }}" alt="" class="w-full h-64 object-cover">
-      {% endif %}
-      <div class="p-5">
-        <time class="text-xs text-neutral-500">{{ post.created_at|date:"d.m.Y H:i" }}</time>
-        <h2 class="text-lg font-medium mt-1">
-          <a href="{% url 'post_detail' post.pk %}" class="hover:underline">{{ post.title }}</a>
-        </h2>
-        <p class="text-neutral-700 mt-2 whitespace-pre-line">{{ post.content }}</p>
-        <p class="text-xs text-neutral-400 mt-3">Автор: {{ post.author }}</p>
-      </div>
+    <article class="post-card post-card--clickable">
+      <a href="{% url 'post_detail' post.pk %}" class="post-card__link">
+        {% if post.image %}
+          <div class="post-card__media">
+            <img src="{{ post.image.url }}" alt="">
+          </div>
+        {% endif %}
+        <div class="post-card__body">
+          <div class="post-card__meta">
+            <time>{{ post.created_at|date:"d.m.Y H:i" }}</time>
+            <span>{{ post.author }}</span>
+          </div>
+          <h2 class="post-card__title">{{ post.title }}</h2>
+          <p class="post-card__excerpt">{{ post.content }}</p>
+        </div>
+      </a>
     </article>
   {% empty %}
     <p class="text-neutral-500">Пока нет постов.</p>
