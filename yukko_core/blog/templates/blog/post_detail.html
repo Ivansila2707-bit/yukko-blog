@@ -14,22 +14,22 @@
       <time>{{ post.created_at|date:"d.m.Y H:i" }}</time>
       <span>{{ post.author }}</span>
     </div>
-    <h1 class="post-card__title text-2xl">{{ post.title }}</h1>
+    <h1 class="post-card__title">{{ post.title }}</h1>
     <p class="post-card__content">{{ post.content }}</p>
   </div>
 </article>
 
 <section class="mt-8">
-  <h2 class="text-lg font-medium mb-4">Комментарии ({{ comments|length }})</h2>
+  <h2 class="text-lg font-medium mb-4" style="color:var(--text)">Комментарии ({{ comments|length }})</h2>
 
   <div class="space-y-4 mb-6">
     {% for c in comments %}
-      <div class="border-l-2 border-neutral-200 pl-4 py-1">
-        <p class="text-sm text-neutral-800 whitespace-pre-line">{{ c.text }}</p>
-        <p class="text-xs text-neutral-400 mt-1">{{ c.author }} · {{ c.created_at|date:"d.m.Y H:i" }}</p>
+      <div class="comment">
+        <p>{{ c.text }}</p>
+        <p class="meta">{{ c.author }} · {{ c.created_at|date:"d.m.Y H:i" }}</p>
       </div>
     {% empty %}
-      <p class="text-sm text-neutral-500">Пока нет комментариев.</p>
+      <p class="text-sm" style="color:var(--muted)">Пока нет комментариев.</p>
     {% endfor %}
   </div>
 
@@ -41,11 +41,11 @@
         <button type="submit">Отправить</button>
       </form>
     {% else %}
-      <p class="text-sm text-red-600">Ваш аккаунт заблокирован.</p>
+      <p class="text-sm" style="color:#ef4444">Ваш аккаунт заблокирован.</p>
     {% endif %}
   {% else %}
-    <p class="text-sm text-neutral-500">
-      <a href="{% url 'account_login' %}" class="underline">Войдите</a>, чтобы оставить комментарий.
+    <p class="text-sm" style="color:var(--muted)">
+      <a href="{% url 'account_login' %}" style="color:var(--muted); text-decoration:underline">Войдите</a>, чтобы оставить комментарий.
     </p>
   {% endif %}
 </section>
