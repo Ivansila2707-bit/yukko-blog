@@ -2,6 +2,7 @@ from django.db import models
 from django.conf import settings
 from django.contrib.auth.models import User
 
+
 class Post(models.Model):
     title = models.CharField("Заголовок", max_length=200)
     content = models.TextField("Текст поста")
@@ -17,6 +18,7 @@ class Post(models.Model):
     def __str__(self):
         return self.title
 
+
 class Comment(models.Model):
     post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name='comments')
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
@@ -29,6 +31,7 @@ class Comment(models.Model):
     def __str__(self):
         return f'Комментарий от {self.author} к «{self.post.title}»'
 
+
 class SiteSettings(models.Model):
     SIDEBAR_CHOICES = [
         ('right', 'Справа'),
@@ -36,11 +39,16 @@ class SiteSettings(models.Model):
         ('hidden', 'Скрыть сайдбар'),
     ]
 
+    IMAGE_FIT_CHOICES = [
+        ('cover', 'Обрезать под рамку (cover)'),
+        ('contain', 'Вписать целиком (contain)'),
+    ]
+
     # Контент виджета «О блоге»
     about_title = models.CharField("Заголовок блока «О блоге»", max_length=100, default="О блоге")
     about_text = models.TextField("Текст «О блоге»", default="Личный блог Yukko — заметки, мысли и картинки.")
 
-    # Видимость и порядок виджетов (через запятую: about,stats,comments)
+    # Видимость и порядок виджетов
     show_about = models.BooleanField("Показывать «О блоге»", default=True)
     show_stats = models.BooleanField("Показывать «Статистику»", default=True)
     show_comments = models.BooleanField("Показывать «Свежие комментарии»", default=True)
@@ -49,10 +57,16 @@ class SiteSettings(models.Model):
     # Расположение и размеры
     sidebar_position = models.CharField("Положение сайдбара", max_length=10, choices=SIDEBAR_CHOICES, default='right')
     container_width = models.PositiveIntegerField("Ширина контейнера (px)", default=1040)
-    sidebar_width = models.PositiveIntegerField("Ширина правого блока (px)", default=300)
-    post_image_height = models.PositiveIntegerField("Высота картинок в постах (px)", default=256)
+    sidebar_width = models.PositiveIntegerField("Ширина боковой панели (px)", default=300)
+    post_image_height = models.PositiveIntegerField("Высота картинок в ленте (px)", default=192)
+    post_image_fit = models.CharField("Режим картинок в ленте", max_length=10, choices=IMAGE_FIT_CHOICES, default='cover')
     card_radius = models.PositiveIntegerField("Скругление карточек (px)", default=12)
     posts_gap = models.PositiveIntegerField("Отступ между постами (px)", default=24)
+
+    # Элементы карточки поста
+    show_comments_badge = models.BooleanField("Показывать счётчик комментариев в карточке", default=True)
+    comments_icon_size = models.PositiveIntegerField("Размер значка комментариев (px)", default=13)
+    show_readmore = models.BooleanField("Показывать «Открыть пост →»", default=True)
 
     # Цвета
     accent_dark = models.CharField("Акцент (тёмная тема)", max_length=20, default="#e0b084")

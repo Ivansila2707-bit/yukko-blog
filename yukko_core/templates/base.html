@@ -27,6 +27,7 @@
     nav a { color:var(--muted); } nav a:hover { color:var(--text); }
 
     .site-container { max-width:var(--container-w, 1040px); margin:0 auto; padding-left:1rem; padding-right:1rem; }
+    .site-container--studio { max-width:1320px; }
 
     /* ===== Сетка контента и сайдбара ===== */
     .layout-grid {
@@ -44,6 +45,10 @@
       max-width:48rem;
       margin:0 auto;
     }
+    .layout-grid--studio {
+      grid-template-columns: minmax(0, 1fr);
+      max-width:100%;
+    }
 
     .posts-feed { display:flex; flex-direction:column; gap:var(--posts-gap, 24px); }
 
@@ -54,7 +59,11 @@
       overflow:hidden; transition:box-shadow .2s, transform .2s, border-color .2s;
     }
     .post-card--clickable:hover { box-shadow:var(--shadow); transform:translateY(-3px); }
-    .post-card__media img { width:100%; height:var(--img-h, 256px); object-fit:cover; display:block; transition:transform .5s; }
+    .post-card__media { background:var(--bg); overflow:hidden; }
+    .post-card__media img {
+      width:100%; height:var(--img-h, 192px);
+      object-fit:var(--img-fit, cover); display:block; transition:transform .5s;
+    }
     .post-card--clickable:hover .post-card__media img { transform:scale(1.03); }
     .post-card__body { padding:1.25rem 1.5rem 1.5rem; }
     .post-card__meta { display:flex; justify-content:space-between; gap:1rem; font-size:.8125rem; color:var(--muted); margin-bottom:.5rem; }
@@ -68,7 +77,14 @@
       margin-top:1rem; padding-top:.75rem; border-top:1px solid var(--line);
       font-size:.8125rem; color:var(--muted);
     }
-    .post-card__readmore { color:var(--accent); font-weight:600; }
+    .post-card__comments-count {
+      display:inline-flex; align-items:center; gap:.35rem;
+      font-size:var(--cmt-size, 13px); color:var(--muted);
+    }
+    .post-card__comments-count svg {
+      width:var(--cmt-size, 13px); height:var(--cmt-size, 13px); flex-shrink:0;
+    }
+    .post-card__readmore { color:var(--accent); font-weight:600; margin-left:auto; }
 
     /* ===== Картинка внутри открытого поста (без растягивания) ===== */
     .post-detail__media {
@@ -142,7 +158,7 @@
       .logo { font-size:1.25rem; }
       main { padding-top:1.5rem; padding-bottom:1.5rem; }
       .post-card__body { padding:1rem; }
-      .post-card__media img { height:min(var(--img-h, 256px), 210px); }
+      .post-card__media img { height:min(var(--img-h, 192px), 180px); }
       .post-detail__media img { max-height:52vh; }
       .post-card__title { font-size:1.125rem; }
       .post-card__meta { flex-direction:column; gap:.25rem; }
@@ -153,7 +169,7 @@
 <body class="font-sans">
 
   <header>
-    <div class="site-container py-6 flex items-center justify-between">
+    <div class="site-container {% if request.resolver_match.url_name == 'studio' %}site-container--studio{% endif %} py-6 flex items-center justify-between">
       <a href="/" class="logo text-xl tracking-tight">Yukko<span>_blog</span></a>
       <div class="flex items-center gap-4">
         <nav class="text-sm space-x-4 flex items-center">
@@ -173,7 +189,7 @@
     </div>
   </header>
 
-  <main class="site-container py-8">
+  <main class="site-container {% if request.resolver_match.url_name == 'studio' %}site-container--studio{% endif %} py-8">
     {% if messages %}
       <div class="mb-6 space-y-1">
         {% for m in messages %}
@@ -182,7 +198,7 @@
       </div>
     {% endif %}
 
-    <div class="{% if request.resolver_match.url_name == 'studio' or site_settings.sidebar_position == 'hidden' or not ordered_widgets %}layout-grid--single{% else %}layout-grid {% if site_settings.sidebar_position == 'left' %}layout-grid--left{% endif %}{% endif %}">
+    <div class="{% if request.resolver_match.url_name == 'studio' %}layout-grid--studio{% elif site_settings.sidebar_position == 'hidden' or not ordered_widgets %}layout-grid--single{% else %}layout-grid {% if site_settings.sidebar_position == 'left' %}layout-grid--left{% endif %}{% endif %}">
       <div>
         {% block content %}{% endblock %}
       </div>
@@ -240,7 +256,9 @@
     rootStyle.setProperty('--container-w', '{{ site_settings.container_width }}px');
     rootStyle.setProperty('--sidebar-w', '{{ site_settings.sidebar_width }}px');
     rootStyle.setProperty('--img-h', '{{ site_settings.post_image_height }}px');
+    rootStyle.setProperty('--img-fit', '{{ site_settings.post_image_fit|escapejs }}');
     rootStyle.setProperty('--posts-gap', '{{ site_settings.posts_gap }}px');
+    rootStyle.setProperty('--cmt-size', '{{ site_settings.comments_icon_size }}px');
 
     const saved = localStorage.getItem('yukko-theme') || 'dark';
     document.documentElement.setAttribute('data-theme', saved);
