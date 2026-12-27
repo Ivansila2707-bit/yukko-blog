@@ -1,0 +1,30 @@
+# Секреты
+.env
+
+# База данных
+db.sqlite3
+
+# Загруженные файлы
+media/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Статика (если будет collectstatic)
+staticfiles/

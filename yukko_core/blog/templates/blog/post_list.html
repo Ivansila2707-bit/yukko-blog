@@ -1,0 +1,53 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yukko blog</title>
+
+  <!-- иконка сайта -->
+  <link rel="icon" href="{% static 'favicon.ico' %}" sizes="any">
+  <link rel="apple-touch-icon" href="{% static 'apple-touch-icon.png' %}">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-white text-neutral-900 font-sans">
+
+  <header class="border-b border-neutral-200">
+    <div class="max-w-2xl mx-auto px-4 py-6 flex items-center justify-between">
+      <a href="{% url 'post_list' %}" class="text-xl font-semibold tracking-tight">
+        Yukko<span class="text-neutral-400">_blog</span>
+      </a>
+      <nav class="text-sm space-x-4 text-neutral-600">
+        {% if user.is_authenticated %}
+          <span>{{ user.email }}</span>
+          <a href="{% url 'account_logout' %}" class="hover:text-neutral-900">Выйти</a>
+        {% else %}
+          <a href="{% url 'account_login' %}" class="hover:text-neutral-900">Войти</a>
+          <a href="{% url 'account_signup' %}" class="hover:text-neutral-900">Регистрация</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-2xl mx-auto px-4 py-8 space-y-8">
+    {% for post in posts %}
+      <article class="border border-neutral-200 rounded-lg overflow-hidden">
+        {% if post.image %}
+          <img src="{{ post.image.url }}" alt="" class="w-full h-64 object-cover">
+        {% endif %}
+        <div class="p-5">
+          <time class="text-xs text-neutral-500">{{ post.created_at|date:"d.m.Y H:i" }}</time>
+          <h2 class="text-lg font-medium mt-1">{{ post.title }}</h2>
+          <p class="text-neutral-700 mt-2 whitespace-pre-line">{{ post.content }}</p>
+          <p class="text-xs text-neutral-400 mt-3">Автор: {{ post.author }}</p>
+        </div>
+      </article>
+    {% empty %}
+      <p class="text-neutral-500">Пока нет постов.</p>
+    {% endfor %}
+  </main>
+
+</body>
+</html>
