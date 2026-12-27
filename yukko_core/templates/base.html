@@ -1,6 +1,6 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="ru" data-theme="2-light" data-font="medium" data-radius="medium" data-accent="default">
+<html lang="ru">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,39 +9,12 @@
   <link rel="apple-touch-icon" href="{% static 'apple-touch-icon.png' %}">
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    /* ===== ТЕМЫ ===== */
-    [data-theme="2-light"] {
-      --bg:#faf7f2; --surface:#ffffff; --text:#2b2620; --muted:#8a7f72;
-      --line:#e8e0d4; --accent:#9c6b3f; --accent-text:#ffffff;
-    }
-    [data-theme="2-dark"] {
+    /* ===== Тема 2D (тёплый тёмный) ===== */
+    :root {
       --bg:#1a1612; --surface:#2b2620; --text:#faf7f2; --muted:#8a7f72;
-      --line:#3d352d; --accent:#c4956a; --accent-text:#1a1612;
+      --line:#3d352d; --accent:#c4956a; --accent-text:#1a1612; --radius:.75rem;
     }
-    [data-theme="3-light"] {
-      --bg:#f5f7fa; --surface:#ffffff; --text:#1f2937; --muted:#6b7280;
-      --line:#e5e7eb; --accent:#5b8cff; --accent-text:#ffffff;
-    }
-    [data-theme="3-dark"] {
-      --bg:#0f1115; --surface:#171a21; --text:#e8eaed; --muted:#8b93a1;
-      --line:#262b34; --accent:#5b8cff; --accent-text:#0f1115;
-    }
-
-    /* ===== РАЗМЕРЫ ===== */
-    [data-font="small"] { --font-base:.875rem; --font-title:1rem; }
-    [data-font="medium"] { --font-base:1rem; --font-title:1.125rem; }
-    [data-font="large"] { --font-base:1.125rem; --font-title:1.25rem; }
-
-    [data-radius="small"] { --radius:.375rem; }
-    [data-radius="medium"] { --radius:.75rem; }
-    [data-radius="large"] { --radius:1rem; }
-
-    [data-accent="default"] { /* используем акцент темы */ }
-    [data-accent="green"] { --accent:#10b981; --accent-text:#ffffff; }
-    [data-accent="red"] { --accent:#ef4444; --accent-text:#ffffff; }
-    [data-accent="purple"] { --accent:#8b5cf6; --accent-text:#ffffff; }
-
-    body { background:var(--bg); color:var(--text); font-size:var(--font-base); transition:background .25s, color .25s; }
+    body { background:var(--bg); color:var(--text); font-size:1rem; transition:background .25s, color .25s; }
     header { border-bottom:1px solid var(--line); }
     .logo { color:var(--text); } .logo span { color:var(--muted); }
     nav a { color:var(--muted); } nav a:hover { color:var(--text); }
@@ -52,12 +25,12 @@
       border:1px solid var(--line); border-radius:var(--radius);
       overflow:hidden; transition:box-shadow .2s, transform .2s, border-color .2s;
     }
-    .post-card--clickable:hover { box-shadow:0 10px 30px -12px rgba(0,0,0,.15); transform:translateY(-3px); }
+    .post-card--clickable:hover { box-shadow:0 10px 30px -12px rgba(0,0,0,.4); transform:translateY(-3px); }
     .post-card__media img { width:100%; height:16rem; object-fit:cover; display:block; transition:transform .5s; }
     .post-card--clickable:hover .post-card__media img { transform:scale(1.03); }
     .post-card__body { padding:1.25rem 1.5rem 1.5rem; }
     .post-card__meta { display:flex; justify-content:space-between; gap:1rem; font-size:.75rem; color:var(--muted); margin-bottom:.5rem; }
-    .post-card__title { font-size:var(--font-title); font-weight:600; letter-spacing:-.01em; margin-bottom:.5rem; line-height:1.35; color:var(--text); }
+    .post-card__title { font-size:1.125rem; font-weight:600; letter-spacing:-.01em; margin-bottom:.5rem; line-height:1.35; color:var(--text); }
     .post-card__excerpt { color:var(--muted); line-height:1.6; white-space:pre-line; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
     .post-card__content { color:var(--text); line-height:1.7; white-space:pre-line; }
     .post-card__link { color:inherit; text-decoration:none; display:block; }
@@ -73,23 +46,8 @@
     main input:focus, main form textarea:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
     main form textarea { width:100%; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:.375rem; padding:.5rem .75rem; font-size:.875rem; font-family:inherit; resize:vertical; }
     main button, main input[type=submit] { margin-top:1rem; background:var(--accent); color:var(--accent-text); border:none; border-radius:.375rem; padding:.5rem 1rem; font-size:.875rem; cursor:pointer; }
+    main button:hover, main input[type=submit]:hover { opacity:.9; }
     main ul.errorlist { color:#dc2626; font-size:.875rem; margin:.5rem 0; padding-left:1rem; }
-
-    /* ===== Переключатель тем ===== */
-    .theme-switch { display:flex; gap:.4rem; }
-    .theme-switch button { margin:0; padding:.25rem .6rem; font-size:.75rem; border-radius:999px; border:1px solid var(--line); background:transparent; color:var(--muted); cursor:pointer; }
-    .theme-switch button.active { background:var(--accent); color:var(--accent-text); border-color:var(--accent); }
-
-    /* ===== Панель настроек (только для админа) ===== */
-    .admin-panel {
-      position:fixed; left:0; top:50%; transform:translateY(-50%);
-      background:var(--surface); border:1px solid var(--line); border-radius:0 var(--radius) var(--radius) 0;
-      padding:1rem; z-index:1000; box-shadow:0 4px 12px rgba(0,0,0,.1);
-    }
-    .admin-panel h3 { font-size:.875rem; font-weight:600; margin-bottom:.75rem; color:var(--text); }
-    .admin-panel label { display:block; font-size:.75rem; color:var(--muted); margin:.5rem 0 .25rem; }
-    .admin-panel select { width:100%; padding:.25rem; font-size:.75rem; border:1px solid var(--line); border-radius:.25rem; background:var(--bg); color:var(--text); }
-    .admin-panel button { margin-top:.5rem; width:100%; padding:.25rem; font-size:.75rem; background:var(--accent); color:var(--accent-text); border:none; border-radius:.25rem; cursor:pointer; }
   </style>
 </head>
 <body class="font-sans">
@@ -97,24 +55,15 @@
   <header>
     <div class="max-w-2xl mx-auto px-4 py-6 flex items-center justify-between">
       <a href="/" class="logo text-xl font-semibold tracking-tight">Yukko<span>_blog</span></a>
-      <div class="flex items-center gap-4">
-        <nav class="text-sm space-x-4">
-          {% if user.is_authenticated %}
-            <span class="text-sm" style="color:var(--muted)">{{ user.email }}</span>
-            <a href="{% url 'account_logout' %}">Выйти</a>
-          {% else %}
-            <a href="{% url 'account_login' %}">Войти</a>
-            <a href="{% url 'account_signup' %}">Регистрация</a>
-          {% endif %}
-        </nav>
-        <!-- Переключатель тем -->
-        <div class="theme-switch">
-          <button data-set="2-light">2L</button>
-          <button data-set="2-dark">2D</button>
-          <button data-set="3-light">3L</button>
-          <button data-set="3-dark">3D</button>
-        </div>
-      </div>
+      <nav class="text-sm space-x-4">
+        {% if user.is_authenticated %}
+          <span class="text-sm" style="color:var(--muted)">{{ user.email }}</span>
+          <a href="{% url 'account_logout' %}">Выйти</a>
+        {% else %}
+          <a href="{% url 'account_login' %}">Войти</a>
+          <a href="{% url 'account_signup' %}">Регистрация</a>
+        {% endif %}
+      </nav>
     </div>
   </header>
 
@@ -129,90 +78,5 @@
     {% block content %}{% endblock %}
   </main>
 
-  <!-- Панель настроек (только для суперпользователя) -->
-  {% if user.is_superuser %}
-  <div class="admin-panel">
-    <h3>Настройки дизайна</h3>
-    <label>Размер шрифта</label>
-    <select id="font-size">
-      <option value="small">Маленький</option>
-      <option value="medium">Средний</option>
-      <option value="large">Большой</option>
-    </select>
-    <label>Скругление</label>
-    <select id="radius">
-      <option value="small">Маленькое</option>
-      <option value="medium">Среднее</option>
-      <option value="large">Большое</option>
-    </select>
-    <label>Акцентный цвет</label>
-    <select id="accent">
-      <option value="default">По теме</option>
-      <option value="green">Зелёный</option>
-      <option value="red">Красный</option>
-      <option value="purple">Фиолетовый</option>
-    </select>
-    <button id="reset-settings">Сбросить</button>
-  </div>
-  {% endif %}
-
-  <script>
-    // Применяем тему
-    const savedTheme = localStorage.getItem('yukko-theme') || '2-light';
-    document.documentElement.setAttribute('data-theme', savedTheme);
-    document.querySelectorAll('.theme-switch button').forEach(b => {
-      if (b.dataset.set === savedTheme) b.classList.add('active');
-      b.addEventListener('click', () => {
-        document.documentElement.setAttribute('data-theme', b.dataset.set);
-        localStorage.setItem('yukko-theme', b.dataset.set);
-        document.querySelectorAll('.theme-switch button').forEach(x => x.classList.remove('active'));
-        b.classList.add('active');
-      });
-    });
-
-    // Панель настроек (только для админа)
-    const savedFont = localStorage.getItem('yukko-font') || 'medium';
-    const savedRadius = localStorage.getItem('yukko-radius') || 'medium';
-    const savedAccent = localStorage.getItem('yukko-accent') || 'default';
-    document.documentElement.setAttribute('data-font', savedFont);
-    document.documentElement.setAttribute('data-radius', savedRadius);
-    document.documentElement.setAttribute('data-accent', savedAccent);
-
-    const fontSelect = document.getElementById('font-size');
-    const radiusSelect = document.getElementById('radius');
-    const accentSelect = document.getElementById('accent');
-    if (fontSelect) fontSelect.value = savedFont;
-    if (radiusSelect) radiusSelect.value = savedRadius;
-    if (accentSelect) accentSelect.value = savedAccent;
-
-    if (fontSelect) {
-      fontSelect.addEventListener('change', () => {
-        document.documentElement.setAttribute('data-font', fontSelect.value);
-        localStorage.setItem('yukko-font', fontSelect.value);
-      });
-    }
-    if (radiusSelect) {
-      radiusSelect.addEventListener('change', () => {
-        document.documentElement.setAttribute('data-radius', radiusSelect.value);
-        localStorage.setItem('yukko-radius', radiusSelect.value);
-      });
-    }
-    if (accentSelect) {
-      accentSelect.addEventListener('change', () => {
-        document.documentElement.setAttribute('data-accent', accentSelect.value);
-        localStorage.setItem('yukko-accent', accentSelect.value);
-      });
-    }
-
-    const resetBtn = document.getElementById('reset-settings');
-    if (resetBtn) {
-      resetBtn.addEventListener('click', () => {
-        localStorage.removeItem('yukko-font');
-        localStorage.removeItem('yukko-radius');
-        localStorage.removeItem('yukko-accent');
-        location.reload();
-      });
-    }
-  </script>
 </body>
 </html>
