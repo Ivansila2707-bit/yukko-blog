@@ -28,3 +28,52 @@ class Comment(models.Model):
 
     def __str__(self):
         return f'Комментарий от {self.author} к «{self.post.title}»'
+
+class SiteSettings(models.Model):
+    SIDEBAR_CHOICES = [
+        ('right', 'Справа'),
+        ('left', 'Слева'),
+        ('hidden', 'Скрыть сайдбар'),
+    ]
+
+    # Контент виджета «О блоге»
+    about_title = models.CharField("Заголовок блока «О блоге»", max_length=100, default="О блоге")
+    about_text = models.TextField("Текст «О блоге»", default="Личный блог Yukko — заметки, мысли и картинки.")
+
+    # Видимость и порядок виджетов (через запятую: about,stats,comments)
+    show_about = models.BooleanField("Показывать «О блоге»", default=True)
+    show_stats = models.BooleanField("Показывать «Статистику»", default=True)
+    show_comments = models.BooleanField("Показывать «Свежие комментарии»", default=True)
+    widgets_order = models.CharField("Порядок виджетов", max_length=100, default="about,stats,comments")
+
+    # Расположение и размеры
+    sidebar_position = models.CharField("Положение сайдбара", max_length=10, choices=SIDEBAR_CHOICES, default='right')
+    container_width = models.PositiveIntegerField("Ширина контейнера (px)", default=1040)
+    sidebar_width = models.PositiveIntegerField("Ширина правого блока (px)", default=300)
+    post_image_height = models.PositiveIntegerField("Высота картинок в постах (px)", default=256)
+    card_radius = models.PositiveIntegerField("Скругление карточек (px)", default=12)
+    posts_gap = models.PositiveIntegerField("Отступ между постами (px)", default=24)
+
+    # Цвета
+    accent_dark = models.CharField("Акцент (тёмная тема)", max_length=20, default="#e0b084")
+    accent_light = models.CharField("Акцент (светлая тема)", max_length=20, default="#9c6b3f")
+
+    class Meta:
+        verbose_name = "Настройки сайта"
+        verbose_name_plural = "Настройки сайта"
+
+    def __str__(self):
+        return "Настройки Yukko_blog"
+
+    @classmethod
+    def get_solo(cls):
+        obj, _ = cls.objects.get_or_create(pk=1)
+        return obj
+
+    def get_ordered_widgets(self):
+        allowed = {'about': self.show_about, 'stats': self.show_stats, 'comments': self.show_comments}
+        order = [w.strip() for w in self.widgets_order.split(',') if w.strip() in allowed]
+        for key in allowed:
+            if key not in order:
+                order.append(key)
+        return [w for w in order if allowed[w]]

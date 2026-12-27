@@ -3,50 +3,77 @@
 {% block head_title %}{{ post.title }} — Yukko blog{% endblock %}
 
 {% block content %}
+<div style="margin-bottom:1rem;">
+  <a href="{% url 'post_list' %}" style="font-size:.875rem; color:var(--muted); text-decoration:none; display:inline-flex; align-items:center; gap:.35rem;">
+    ← Все посты
+  </a>
+</div>
+
 <article class="post-card">
   {% if post.image %}
-    <div class="post-card__media">
-      <img src="{{ post.image.url }}" alt="">
+    <div class="post-detail__media" id="post-media-trigger" title="Нажмите, чтобы открыть полностью">
+      <img src="{{ post.image.url }}" alt="{{ post.title }}">
     </div>
   {% endif %}
+
   <div class="post-card__body">
     <div class="post-card__meta">
+      <span>{{ post.author.username }}</span>
       <time>{{ post.created_at|date:"d.m.Y H:i" }}</time>
-      <span>{{ post.author }}</span>
     </div>
-    <h1 class="post-card__title">{{ post.title }}</h1>
-    <p class="post-card__content">{{ post.content }}</p>
+    <h1 class="post-card__title" style="font-size:1.5rem; margin-bottom:1rem;">{{ post.title }}</h1>
+    <div class="post-card__content">{{ post.content }}</div>
   </div>
 </article>
 
-<section class="mt-8">
-  <h2 class="text-lg font-medium mb-4" style="color:var(--text)">Комментарии ({{ comments|length }})</h2>
-
-  <div class="space-y-4 mb-6">
-    {% for c in comments %}
-      <div class="comment">
-        <p>{{ c.text }}</p>
-        <p class="meta">{{ c.author }} · {{ c.created_at|date:"d.m.Y H:i" }}</p>
-      </div>
-    {% empty %}
-      <p class="text-sm" style="color:var(--muted)">Пока нет комментариев.</p>
-    {% endfor %}
-  </div>
+<section id="comments" class="mt-8">
+  <h2 class="text-lg font-semibold mb-4" style="color:var(--text)">
+    Комментарии ({{ comments|length }})
+  </h2>
 
   {% if user.is_authenticated %}
     {% if user.is_active %}
-      <form method="post">
+      <form method="post" style="max-width:100%; margin-bottom:1.75rem;">
         {% csrf_token %}
+        <label for="id_text" style="margin-top:0;">Ваш комментарий</label>
         {{ form.text }}
         <button type="submit">Отправить</button>
       </form>
     {% else %}
-      <p class="text-sm" style="color:#ef4444">Ваш аккаунт заблокирован.</p>
+      <p class="text-sm mb-6" style="color:#ef4444">Ваш аккаунт заблокирован.</p>
     {% endif %}
   {% else %}
-    <p class="text-sm" style="color:var(--muted)">
-      <a href="{% url 'account_login' %}" style="color:var(--muted); text-decoration:underline">Войдите</a>, чтобы оставить комментарий.
-    </p>
+    <div class="widget-card mb-6" style="padding:1rem 1.25rem;">
+      <p class="text-sm" style="color:var(--muted)">
+        <a href="{% url 'account_login' %}" style="color:var(--accent); text-decoration:underline; font-weight:600;">Войдите</a>, чтобы оставить комментарий.
+      </p>
+    </div>
   {% endif %}
+
+  <div class="space-y-4">
+    {% for c in comments %}
+      <div class="comment">
+        <p>{{ c.text }}</p>
+        <p class="meta">{{ c.author.username }} · {{ c.created_at|date:"d.m.Y H:i" }}</p>
+      </div>
+    {% empty %}
+      <p class="text-sm" style="color:var(--muted)">Пока нет комментариев. Будьте первым!</p>
+    {% endfor %}
+  </div>
 </section>
+
+{% if post.image %}
+  <div id="image-lightbox" style="display:none; position:fixed; inset:0; z-index:50; background:rgba(0,0,0,.88); align-items:center; justify-content:center; padding:1rem; cursor:zoom-out;">
+    <img src="{{ post.image.url }}" alt="{{ post.title }}" style="max-width:95vw; max-height:92vh; object-fit:contain; border-radius:.5rem;">
+  </div>
+  <script>
+    const trigger = document.getElementById('post-media-trigger');
+    const lightbox = document.getElementById('image-lightbox');
+    if (trigger && lightbox) {
+      trigger.addEventListener('click', () => { lightbox.style.display = 'flex'; });
+      lightbox.addEventListener('click', () => { lightbox.style.display = 'none'; });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') lightbox.style.display = 'none'; });
+    }
+  </script>
+{% endif %}
 {% endblock %}

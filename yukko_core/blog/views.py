@@ -1,8 +1,9 @@
-from django.views.generic import ListView, DetailView
+from django.views.generic import ListView, DetailView, View
 from django.contrib import messages
-from django.shortcuts import redirect
-from .models import Post, Comment
-from .forms import CommentForm
+from django.shortcuts import redirect, render
+from django.core.exceptions import PermissionDenied
+from .models import Post, Comment, SiteSettings
+from .forms import CommentForm, SiteSettingsForm
 
 class PostListView(ListView):
     model = Post
@@ -37,3 +38,31 @@ class PostDetailView(DetailView):
         else:
             messages.error(request, 'Комментарий не может быть пустым.')
         return redirect('post_detail', pk=self.object.pk)
+
+class StudioView(View):
+    template_name = 'blog/studio.html'
+
+    def dispatch(self, request, *args, **kwargs):
+        if not (request.user.is_authenticated and request.user.username == 'super_user0011'):
+            raise PermissionDenied
+        return super().dispatch(request, *args, **kwargs)
+
+    def get(self, request):
+        settings_obj = SiteSettings.get_solo()
+        form = SiteSettingsForm(instance=settings_obj)
+        return render(request, self.template_name, {'form': form})
+
+    def post(self, request):
+        settings_obj = SiteSettings.get_solo()
+        if 'reset_defaults' in request.POST:
+            settings_obj.delete()
+            SiteSettings.get_solo()
+            messages.success(request, 'Настройки сброшены по умолчанию.')
+            return redirect('studio')
+
+        form = SiteSettingsForm(request.POST, instance=settings_obj)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Настройки сайта сохранены.')
+            return redirect('studio')
+        return render(request, self.template_name, {'form': form})

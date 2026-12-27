@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block head_title %}Студия управления — Yukko blog{% endblock %}
+
+{% block content %}
+<div class="post-card" style="padding:1.5rem;">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.25rem; border-bottom:1px solid var(--line); padding-bottom:1rem;">
+    <div>
+      <h1 class="post-card__title" style="margin:0;">Студия управления Yukko</h1>
+      <p style="font-size:.8125rem; color:var(--muted); margin-top:.25rem;">Персональная панель настройки дизайна, блоков и размеров</p>
+    </div>
+    <div style="display:flex; gap:.75rem;">
+      <a href="/admin/" style="font-size:.8125rem; color:var(--muted); border:1px solid var(--line); padding:.4rem .8rem; border-radius:.375rem; text-decoration:none;">Django Admin ↗</a>
+      <a href="/" style="font-size:.8125rem; color:var(--accent); border:1px solid var(--accent); padding:.4rem .8rem; border-radius:.375rem; text-decoration:none;">На сайт</a>
+    </div>
+  </div>
+
+  <form method="post" style="max-width:100%; border:none; padding:0; background:transparent;">
+    {% csrf_token %}
+    {{ form.widgets_order }}
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:1.5rem;">
+
+      <!-- Блок 1: Текст «О блоге» -->
+      <div style="background:var(--bg); border:1px solid var(--line); border-radius:var(--radius); padding:1.25rem;">
+        <h2 style="font-weight:700; font-size:1rem; margin-bottom:.75rem; color:var(--accent);">1. Блок «О блоге»</h2>
+        <label for="id_about_title">Заголовок</label>
+        {{ form.about_title }}
+        <label for="id_about_text">Текст описания</label>
+        {{ form.about_text }}
+      </div>
+
+      <!-- Блок 2: Виджеты и порядок -->
+      <div style="background:var(--bg); border:1px solid var(--line); border-radius:var(--radius); padding:1.25rem;">
+        <h2 style="font-weight:700; font-size:1rem; margin-bottom:.75rem; color:var(--accent);">2. Блоки сайдбара и порядок</h2>
+        <p style="font-size:.75rem; color:var(--muted); margin-bottom:.75rem;">Отметьте нужные блоки и настройте их порядок сверху вниз:</p>
+
+        <div id="widgets-sortable" style="display:flex; flex-direction:column; gap:.5rem;">
+          <div class="widget-item" data-key="about" style="display:flex; align-items:center; justify-content:space-between; background:var(--surface); border:1px solid var(--line); padding:.5rem .75rem; border-radius:.5rem;">
+            <label style="display:flex; align-items:center; gap:.5rem; margin:0; cursor:pointer; color:var(--text);">
+              {{ form.show_about }} О блоге
+            </label>
+            <div style="display:flex; gap:.25rem;">
+              <button type="button" class="move-up" style="margin:0; padding:.2rem .5rem; font-size:.75rem;">↑</button>
+              <button type="button" class="move-down" style="margin:0; padding:.2rem .5rem; font-size:.75rem;">↓</button>
+            </div>
+          </div>
+
+          <div class="widget-item" data-key="stats" style="display:flex; align-items:center; justify-content:space-between; background:var(--surface); border:1px solid var(--line); padding:.5rem .75rem; border-radius:.5rem;">
+            <label style="display:flex; align-items:center; gap:.5rem; margin:0; cursor:pointer; color:var(--text);">
+              {{ form.show_stats }} Статистика (посты и люди)
+            </label>
+            <div style="display:flex; gap:.25rem;">
+              <button type="button" class="move-up" style="margin:0; padding:.2rem .5rem; font-size:.75rem;">↑</button>
+              <button type="button" class="move-down" style="margin:0; padding:.2rem .5rem; font-size:.75rem;">↓</button>
+            </div>
+          </div>
+
+          <div class="widget-item" data-key="comments" style="display:flex; align-items:center; justify-content:space-between; background:var(--surface); border:1px solid var(--line); padding:.5rem .75rem; border-radius:.5rem;">
+            <label style="display:flex; align-items:center; gap:.5rem; margin:0; cursor:pointer; color:var(--text);">
+              {{ form.show_comments }} Свежие комментарии
+            </label>
+            <div style="display:flex; gap:.25rem;">
+              <button type="button" class="move-up" style="margin:0; padding:.2rem .5rem; font-size:.75rem;">↑</button>
+              <button type="button" class="move-down" style="margin:0; padding:.2rem .5rem; font-size:.75rem;">↓</button>
+            </div>
+          </div>
+        </div>
+
+        <label for="id_sidebar_position" style="margin-top:1rem;">Расположение сайдбара</label>
+        <select name="sidebar_position" id="id_sidebar_position" style="width:100%; background:var(--surface); color:var(--text); border:1px solid var(--line); border-radius:.375rem; padding:.5rem; font-size:.875rem;">
+          {% for val, label in form.fields.sidebar_position.choices %}
+            <option value="{{ val }}" {% if form.sidebar_position.value == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Блок 3: Размеры объектов -->
+      <div style="background:var(--bg); border:1px solid var(--line); border-radius:var(--radius); padding:1.25rem;">
+        <h2 style="font-weight:700; font-size:1rem; margin-bottom:.75rem; color:var(--accent);">3. Размеры и геометрия</h2>
+
+        <label>Ширина всего сайта: <strong id="val_container_width">{{ form.container_width.value }}</strong> px</label>
+        {{ form.container_width }}
+
+        <label>Ширина боковой панели: <strong id="val_sidebar_width">{{ form.sidebar_width.value }}</strong> px</label>
+        {{ form.sidebar_width }}
+
+        <label>Высота картинок в постах: <strong id="val_post_image_height">{{ form.post_image_height.value }}</strong> px</label>
+        {{ form.post_image_height }}
+
+        <label>Скругление углов карточек: <strong id="val_card_radius">{{ form.card_radius.value }}</strong> px</label>
+        {{ form.card_radius }}
+
+        <label>Отступ между постами: <strong id="val_posts_gap">{{ form.posts_gap.value }}</strong> px</label>
+        {{ form.posts_gap }}
+      </div>
+
+      <!-- Блок 4: Акцентные цвета -->
+      <div style="background:var(--bg); border:1px solid var(--line); border-radius:var(--radius); padding:1.25rem;">
+        <h2 style="font-weight:700; font-size:1rem; margin-bottom:.75rem; color:var(--accent);">4. Цветовые акценты</h2>
+        <div style="display:flex; gap:1.5rem; align-items:center; margin-top:.5rem;">
+          <div>
+            <label for="id_accent_dark">Тёмная тема</label>
+            {{ form.accent_dark }}
+          </div>
+          <div>
+            <label for="id_accent_light">Светлая тема</label>
+            {{ form.accent_light }}
+          </div>
+        </div>
+        <p style="font-size:.75rem; color:var(--muted); margin-top:1rem;">
+          Изменения применяются ко всему сайту сразу после сохранения.
+        </p>
+      </div>
+
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-top:1.5rem; padding-top:1rem; border-top:1px solid var(--line);">
+      <button type="submit" style="margin:0; padding:.6rem 1.5rem;">Сохранить изменения</button>
+      <button type="submit" name="reset_defaults" value="1" style="margin:0; background:transparent; color:var(--muted); border:1px solid var(--line);" onclick="return confirm('Сбросить все настройки оформления к стандартным?');">
+        Сбросить по умолчанию
+      </button>
+    </div>
+  </form>
+</div>
+
+<script>
+  // Отображение значений ползунков в реальном времени
+  ['container_width', 'sidebar_width', 'post_image_height', 'card_radius', 'posts_gap'].forEach(id => {
+    const input = document.getElementById('id_' + id);
+    const label = document.getElementById('val_' + id);
+    if (input && label) {
+      input.style.width = '100%';
+      input.addEventListener('input', () => label.textContent = input.value);
+    }
+  });
+
+  // Сортировка виджетов стрелками
+  const list = document.getElementById('widgets-sortable');
+  const orderInput = document.getElementById('id_widgets_order');
+
+  function syncOrder() {
+    const keys = Array.from(list.querySelectorAll('.widget-item')).map(el => el.dataset.key);
+    orderInput.value = keys.join(',');
+  }
+
+  // Восстановление сохранённого порядка при загрузке
+  if (orderInput.value) {
+    const savedKeys = orderInput.value.split(',');
+    savedKeys.forEach(k => {
+      const el = list.querySelector(`[data-key="${k.trim()}"]`);
+      if (el) list.appendChild(el);
+    });
+  }
+
+  list.addEventListener('click', (e) => {
+    const item = e.target.closest('.widget-item');
+    if (!item) return;
+    if (e.target.classList.contains('move-up') && item.previousElementSibling) {
+      list.insertBefore(item, item.previousElementSibling);
+      syncOrder();
+    } else if (e.target.classList.contains('move-down') && item.nextElementSibling) {
+      list.insertBefore(item.nextElementSibling, item);
+      syncOrder();
+    }
+  });
+</script>
+{% endblock %}

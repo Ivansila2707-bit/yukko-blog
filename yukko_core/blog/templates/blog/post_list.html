@@ -3,27 +3,36 @@
 {% block head_title %}Yukko blog{% endblock %}
 
 {% block content %}
-<div class="space-y-6">
+<div class="posts-feed">
   {% for post in posts %}
     <article class="post-card post-card--clickable">
-      <a href="{% url 'post_detail' post.pk %}" class="post-card__link">
-        {% if post.image %}
-          <div class="post-card__media">
-            <img src="{{ post.image.url }}" alt="">
-          </div>
-        {% endif %}
-        <div class="post-card__body">
-          <div class="post-card__meta">
-            <time>{{ post.created_at|date:"d.m.Y H:i" }}</time>
-            <span>{{ post.author }}</span>
-          </div>
-          <h2 class="post-card__title">{{ post.title }}</h2>
-          <p class="post-card__excerpt">{{ post.content }}</p>
+      <a href="{% url 'post_detail' post.pk %}" class="post-card__link" aria-label="{{ post.title }}"></a>
+
+      {% if post.image %}
+        <div class="post-card__media">
+          <img src="{{ post.image.url }}" alt="{{ post.title }}" loading="lazy">
         </div>
-      </a>
+      {% endif %}
+
+      <div class="post-card__body">
+        <div class="post-card__meta">
+          <span>{{ post.author.username }}</span>
+          <time>{{ post.created_at|date:"d.m.Y H:i" }}</time>
+        </div>
+
+        <h2 class="post-card__title">{{ post.title }}</h2>
+        <p class="post-card__excerpt">{{ post.content }}</p>
+
+        <div class="post-card__footer">
+          <span class="post-card__comments-count">💬 {{ post.comments.count }}</span>
+          <span class="post-card__readmore">Открыть пост →</span>
+        </div>
+      </div>
     </article>
   {% empty %}
-    <p class="text-neutral-500">Пока нет постов.</p>
+    <div class="post-card" style="padding:2rem; text-align:center;">
+      <p style="color:var(--muted);">Пока нет постов.</p>
+    </div>
   {% endfor %}
 </div>
 {% endblock %}
