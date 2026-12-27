@@ -1,0 +1,48 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block head_title %}Yukko blog{% endblock %}</title>
+  <link rel="icon" href="{% static 'favicon.ico' %}" sizes="any">
+  <link rel="apple-touch-icon" href="{% static 'apple-touch-icon.png' %}">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+  main form { background:#fff; border:1px solid #e5e5e5; border-radius:.5rem; padding:1.5rem; max-width:28rem; }
+  main label { display:block; font-size:.875rem; color:#404040; margin:.75rem 0 .25rem; }
+  main input[type=text], main input[type=email], main input[type=password] {
+    width:100%; border:1px solid #d4d4d4; border-radius:.375rem; padding:.5rem .75rem; font-size:.875rem;
+  }
+  main input:focus { outline:none; border-color:#737373; box-shadow:0 0 0 2px #e5e5e5; }
+  main button, main input[type=submit] {
+    margin-top:1rem; background:#171717; color:#fff; border:none; border-radius:.375rem;
+    padding:.5rem 1rem; font-size:.875rem; cursor:pointer;
+  }
+  main button:hover { background:#404040; }
+  main ul.errorlist { color:#dc2626; font-size:.875rem; margin:.5rem 0; padding-left:1rem; }
+</style>
+</head>
+<body class="bg-white text-neutral-900 font-sans">
+
+  <header class="border-b border-neutral-200">
+    <div class="max-w-2xl mx-auto px-4 py-6 flex items-center justify-between">
+      <a href="/" class="text-xl font-semibold tracking-tight">Yukko<span class="text-neutral-400">_blog</span></a>
+      <nav class="text-sm space-x-4 text-neutral-600">
+        {% if user.is_authenticated %}
+          <span>{{ user.email }}</span>
+          <a href="{% url 'account_logout' %}" class="hover:text-neutral-900">Выйти</a>
+        {% else %}
+          <a href="{% url 'account_login' %}" class="hover:text-neutral-900">Войти</a>
+          <a href="{% url 'account_signup' %}" class="hover:text-neutral-900">Регистрация</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-2xl mx-auto px-4 py-8">
+    {% block content %}{% endblock %}
+  </main>
+
+</body>
+</html>
