@@ -9,8 +9,11 @@
       <a href="{% url 'post_detail' post.pk %}" class="post-card__link" aria-label="{{ post.title }}"></a>
 
       {% if post.image %}
-        <div class="post-card__media">
-          <img src="{{ post.image.url }}" alt="{{ post.title }}" loading="lazy">
+        <div class="post-card__media {% if site_settings.post_image_fit == 'blur_fill' %}post-card__media--blur{% endif %}">
+          {% if site_settings.post_image_fit == 'blur_fill' %}
+            <img src="{{ post.image.url }}" alt="" class="post-card__media-bg" loading="lazy">
+          {% endif %}
+          <img src="{{ post.image.url }}" alt="{{ post.title }}" class="post-card__media-fg" loading="lazy">
         </div>
       {% endif %}
 
@@ -27,9 +30,7 @@
           <div class="post-card__footer">
             {% if site_settings.show_comments_badge %}
               <span class="post-card__comments-count">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-                </svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
                 <span>{{ post.comments.count }}</span>
               </span>
             {% endif %}
