@@ -2,346 +2,179 @@
 {% block head_title %}Студия управления — Yukko blog{% endblock %}
 
 {% block content %}
-<style>
-  .studio-tabs { display:flex; gap:.5rem; margin-bottom:1.25rem; border-bottom:1px solid var(--line); padding-bottom:.75rem; flex-wrap:wrap; }
-  .studio-tab {
-    padding:.5rem 1rem; border-radius:.5rem; font-size:.875rem; font-weight:600;
-    cursor:pointer; border:1px solid var(--line); background:var(--bg); color:var(--muted);
-    margin:0 !important;
-  }
-  .studio-tab.is-active { background:var(--accent); color:var(--accent-text); border-color:var(--accent); }
-
-  .studio-workspace { display:grid; grid-template-columns: 350px minmax(0, 1fr); gap:1.5rem; align-items:start; }
-  .studio-panel { display:flex; flex-direction:column; gap:1rem; max-height:82vh; overflow-y:auto; padding-right:.35rem; }
-  .studio-box { background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:1rem; }
-  .studio-box h2 { font-size:.9rem; font-weight:700; color:var(--accent); margin:0 0 .65rem; }
-
-  .preview-sticky { position:sticky; top:1rem; }
-  .preview-frame {
-    background-color:var(--bg); border:1px solid var(--line); border-radius:14px;
-    padding:1.25rem; overflow:hidden; transition:background .15s;
-    user-select:none;
-  }
-  .preview-frame[data-pattern="glow"] {
-    background-image:radial-gradient(ellipse 75% 260px at 50% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 72%);
-  }
-  .preview-frame[data-pattern="dots"] {
-    background-image:radial-gradient(color-mix(in srgb, var(--muted) 25%, transparent) 1px, transparent 1px);
-    background-size:18px 18px;
-  }
-  .preview-frame[data-pattern="grid"] {
-    background-image:
-      linear-gradient(to right, color-mix(in srgb, var(--line) 45%, transparent) 1px, transparent 1px),
-      linear-gradient(to bottom, color-mix(in srgb, var(--line) 45%, transparent) 1px, transparent 1px);
-    background-size:28px 28px;
-  }
-
-  /* Виртуальный холст, который плавно масштабируется без сжатия центральной колонки */
-  .pv-viewport { width:100%; overflow:hidden; position:relative; }
-  .pv-stage {
-    transform-origin:top left;
-    margin:0 auto;
-  }
-  .pv-grid { display:grid; gap:1.25rem; align-items:start; }
-
-  /* Заметные ручки перетаскивания (мышь + тач) */
-  .drag-handle-h {
-    position:absolute; bottom:0; left:0; right:0; height:18px; z-index:30;
-    cursor:ns-resize; touch-action:none;
-    display:flex; align-items:center; justify-content:center;
-    background:linear-gradient(to top, rgba(0,0,0,.78), transparent);
-  }
-  .drag-handle-h::after {
-    content:"⇕ Высота"; font-size:10px; font-weight:700; letter-spacing:.03em;
-    padding:1px 9px; border-radius:99px;
-    background:var(--accent); color:var(--accent-text);
-    box-shadow:0 2px 8px rgba(0,0,0,.55);
-  }
-
-  .drag-col-wrap { position:relative; display:flex; align-items:stretch; }
-  .drag-bar-v {
-    width:16px; cursor:ew-resize; touch-action:none; flex-shrink:0;
-    display:flex; align-items:center; justify-content:center;
-    z-index:30; position:relative;
-  }
-  .drag-bar-v::before {
-    content:""; width:4px; height:48px; border-radius:99px;
-    background:var(--accent); opacity:.8; transition:transform .15s, opacity .15s;
-  }
-  .drag-bar-v:hover::before, .drag-bar-v.is-dragging::before { opacity:1; transform:scaleX(1.5); }
-
-  .swatch-row { display:flex; gap:.4rem; flex-wrap:wrap; margin-top:.4rem; }
-  .swatch-btn {
-    width:22px; height:22px; border-radius:50%; border:2px solid var(--line);
-    padding:0 !important; margin:0 !important; cursor:pointer;
-  }
-
-  .posts-manage-grid { display:grid; grid-template-columns: 380px minmax(0, 1fr); gap:1.5rem; align-items:start; }
-  .post-row-item {
-    display:flex; justify-content:space-between; align-items:center; gap:1rem;
-    background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:.75rem 1rem;
-  }
-
-  @media (max-width: 1024px) {
-    .studio-workspace, .posts-manage-grid { grid-template-columns: 1fr; }
-    .studio-panel { max-height:none; }
-    .preview-sticky { position:static; }
-  }
-</style>
-
 <div class="post-card" style="padding:1.5rem;">
-  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.25rem; border-bottom:1px solid var(--line); padding-bottom:1rem;">
     <div>
       <h1 class="post-card__title" style="margin:0;">Студия управления Yukko</h1>
-      <p style="font-size:.8125rem; color:var(--muted); margin-top:.2rem;">Тяните акцентные маркеры прямо в окне предпросмотра мышкой или настройте ползунками слева</p>
+      <p style="font-size:.8125rem; color:var(--muted); margin-top:.25rem;">Живая настройка макета, управление постами и резервные копии</p>
     </div>
-    <div style="display:flex; gap:.6rem;">
-      <a href="/admin/" style="font-size:.8125rem; color:var(--muted); border:1px solid var(--line); padding:.4rem .8rem; border-radius:.375rem; text-decoration:none;">Django Admin ↗</a>
-      <a href="/" style="font-size:.8125rem; color:var(--accent); border:1px solid var(--accent); padding:.4rem .8rem; border-radius:.375rem; text-decoration:none;">На сайт</a>
+    <div style="display:flex; gap:.5rem; align-items:center; flex-wrap:wrap;">
+      <button type="button" class="tab-btn {% if active_tab != 'posts' %}is-active{% endif %}" data-tab="design" style="margin:0;">🎨 Дизайн и блоки</button>
+      <button type="button" class="tab-btn {% if active_tab == 'posts' %}is-active{% endif %}" data-tab="posts" style="margin:0;">📝 Посты ({{ posts|length }})</button>
+      <form method="post" style="background:transparent; border:none; padding:0; margin:0; max-width:none;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="download_backup">
+        <button type="submit" style="margin:0; padding:.45rem .85rem; font-size:.8125rem; background:var(--bg); color:var(--text); border:1px solid var(--line);">💾 Скачать бэкап</button>
+      </form>
+      <a href="/admin/" style="font-size:.8125rem; color:var(--muted); border:1px solid var(--line); padding:.45rem .8rem; border-radius:.375rem; text-decoration:none;">Django Admin ↗</a>
+      <a href="/" style="font-size:.8125rem; color:var(--accent); border:1px solid var(--accent); padding:.45rem .8rem; border-radius:.375rem; text-decoration:none;">На сайт</a>
     </div>
   </div>
 
-  <div class="studio-tabs">
-    <button type="button" class="studio-tab is-active" data-tab="design">🎨 Дизайн, сетка и размеры</button>
-    <button type="button" class="studio-tab" data-tab="posts">📝 Посты ({{ posts|length }})</button>
-  </div>
-
-  <!-- ВКЛАДКА 1: ДИЗАЙН И ЖИВОЙ ПРЕДПРОСМОТР -->
-  <div id="tab-design">
+  <!-- ВКЛАДКА 1: ДИЗАЙН -->
+  <div id="tab-design" style="{% if active_tab == 'posts' %}display:none;{% endif %}">
     <form method="post" style="max-width:100%; border:none; padding:0; background:transparent;">
       {% csrf_token %}
       <input type="hidden" name="action" value="save_settings">
       {{ form.widgets_order }}
 
-      <div class="studio-workspace">
-        <!-- Левая колонка настроек -->
-        <div class="studio-panel">
-
-          <div class="studio-box">
-            <h2>1. Макет, колонки и фон</h2>
-
-            <label for="id_sidebar_position">Схема колонок</label>
+      <div style="display:grid; grid-template-columns:minmax(310px, 380px) minmax(0, 1fr); gap:1.5rem; align-items:start;">
+        <!-- Настройки слева -->
+        <div style="display:flex; flex-direction:column; gap:1rem;">
+          <div style="background:var(--bg); border:1px solid var(--line); border-radius:var(--radius, 12px); padding:1.1rem;">
+            <h2 style="font-weight:700; font-size:.95rem; margin-bottom:.6rem; color:var(--accent);">1. Макет и колонки</h2>
+            <label for="id_sidebar_position">Расположение колонок</label>
             <select name="sidebar_position" id="id_sidebar_position" style="width:100%; background:var(--surface); color:var(--text); border:1px solid var(--line); border-radius:.375rem; padding:.45rem; font-size:.85rem;">
               {% for val, label in form.fields.sidebar_position.choices %}
                 <option value="{{ val }}" {% if form.sidebar_position.value == val %}selected{% endif %}>{{ label }}</option>
               {% endfor %}
             </select>
-
             <label style="display:flex; align-items:center; gap:.5rem; margin-top:.65rem; cursor:pointer; color:var(--text);">
-              {{ form.show_left_nav }} Показывать левую панель фильтров
+              {{ form.show_left_nav }} Левая колонка с фильтрами
             </label>
-
-            <label for="id_bg_pattern">Текстура фона страницы</label>
+            <label for="id_bg_pattern" style="margin-top:.75rem;">Фон страницы</label>
             <select name="bg_pattern" id="id_bg_pattern" style="width:100%; background:var(--surface); color:var(--text); border:1px solid var(--line); border-radius:.375rem; padding:.45rem; font-size:.85rem;">
               {% for val, label in form.fields.bg_pattern.choices %}
                 <option value="{{ val }}" {% if form.bg_pattern.value == val %}selected{% endif %}>{{ label }}</option>
               {% endfor %}
             </select>
-
-            <label for="id_footer_text">Текст в подвале (футере)</label>
+            <label for="id_footer_text">Текст в подвале сайта</label>
             {{ form.footer_text }}
           </div>
 
-          <div class="studio-box">
-            <h2>2. Размеры (ползунки или мышкой справа)</h2>
-
-            <label>Ширина всего сайта: <strong id="val_container_width">{{ form.container_width.value }}</strong> px</label>
-            {{ form.container_width }}
-
-            <label>Ширина левой колонки: <strong id="val_left_sidebar_width">{{ form.left_sidebar_width.value }}</strong> px</label>
-            {{ form.left_sidebar_width }}
-
-            <label>Ширина правой колонки: <strong id="val_sidebar_width">{{ form.sidebar_width.value }}</strong> px</label>
-            {{ form.sidebar_width }}
-
-            <label>Высота картинок в ленте: <strong id="val_post_image_height">{{ form.post_image_height.value }}</strong> px</label>
-            {{ form.post_image_height }}
-
+          <div style="background:var(--bg); border:1px solid var(--line); border-radius:var(--radius, 12px); padding:1.1rem;">
+            <h2 style="font-weight:700; font-size:.95rem; margin-bottom:.6rem; color:var(--accent);">2. Картинки и кнопки ленты</h2>
             <label for="id_post_image_fit">Режим картинок в ленте</label>
             <select name="post_image_fit" id="id_post_image_fit" style="width:100%; background:var(--surface); color:var(--text); border:1px solid var(--line); border-radius:.375rem; padding:.45rem; font-size:.85rem;">
               {% for val, label in form.fields.post_image_fit.choices %}
                 <option value="{{ val }}" {% if form.post_image_fit.value == val %}selected{% endif %}>{{ label }}</option>
               {% endfor %}
             </select>
+            <label>Высота картинок: <strong id="val_post_image_height">{{ form.post_image_height.value }}</strong> px</label>
+            {{ form.post_image_height }}
+            <label style="display:flex; align-items:center; gap:.5rem; margin-top:.6rem; cursor:pointer; color:var(--text);">
+              {{ form.show_comments_icon }} Значок комментариев
+            </label>
+            <label>Размер значка: <strong id="val_comments_icon_size">{{ form.comments_icon_size.value }}</strong> px</label>
+            {{ form.comments_icon_size }}
+            <label style="display:flex; align-items:center; gap:.5rem; margin-top:.6rem; cursor:pointer; color:var(--text);">
+              {{ form.show_readmore }} Кнопка «Открыть пост →»
+            </label>
+          </div>
 
+          <div style="background:var(--bg); border:1px solid var(--line); border-radius:var(--radius, 12px); padding:1.1rem;">
+            <h2 style="font-weight:700; font-size:.95rem; margin-bottom:.6rem; color:var(--accent);">3. Размеры и скругление</h2>
+            <label>Ширина сайта (1500 = весь экран): <strong id="val_container_width">{{ form.container_width.value }}</strong> px</label>
+            {{ form.container_width }}
+            <label>Ширина левой колонки: <strong id="val_left_sidebar_width">{{ form.left_sidebar_width.value }}</strong> px</label>
+            {{ form.left_sidebar_width }}
+            <label>Ширина правой колонки: <strong id="val_sidebar_width">{{ form.sidebar_width.value }}</strong> px</label>
+            {{ form.sidebar_width }}
             <label>Скругление карточек: <strong id="val_card_radius">{{ form.card_radius.value }}</strong> px</label>
             {{ form.card_radius }}
-
             <label>Отступ между постами: <strong id="val_posts_gap">{{ form.posts_gap.value }}</strong> px</label>
             {{ form.posts_gap }}
           </div>
 
-          <div class="studio-box">
-            <h2>3. Элементы карточки поста</h2>
-            <label style="display:flex; align-items:center; gap:.5rem; margin-top:.25rem; cursor:pointer; color:var(--text);">
-              {{ form.show_comments_badge }} Показывать значок комментариев
-            </label>
-            <label>Размер значка комментариев: <strong id="val_comments_icon_size">{{ form.comments_icon_size.value }}</strong> px</label>
-            {{ form.comments_icon_size }}
-            <label style="display:flex; align-items:center; gap:.5rem; margin-top:.65rem; cursor:pointer; color:var(--text);">
-              {{ form.show_readmore }} Показывать «Открыть пост →»
-            </label>
-          </div>
-
-          <div class="studio-box">
-            <h2>4. Правые виджеты и «О блоге»</h2>
-            <div id="widgets-sortable" style="display:flex; flex-direction:column; gap:.4rem; margin-bottom:.75rem;">
-              <div class="widget-item" data-key="about" style="display:flex; align-items:center; justify-content:space-between; background:var(--surface); border:1px solid var(--line); padding:.4rem .65rem; border-radius:.5rem;">
-                <label style="display:flex; align-items:center; gap:.45rem; margin:0; cursor:pointer; color:var(--text);">
-                  {{ form.show_about }} О блоге
-                </label>
-                <div style="display:flex; gap:.2rem;">
-                  <button type="button" class="move-up" style="margin:0; padding:.15rem .45rem; font-size:.75rem;">↑</button>
-                  <button type="button" class="move-down" style="margin:0; padding:.15rem .45rem; font-size:.75rem;">↓</button>
-                </div>
-              </div>
-
-              <div class="widget-item" data-key="stats" style="display:flex; align-items:center; justify-content:space-between; background:var(--surface); border:1px solid var(--line); padding:.4rem .65rem; border-radius:.5rem;">
-                <label style="display:flex; align-items:center; gap:.45rem; margin:0; cursor:pointer; color:var(--text);">
-                  {{ form.show_stats }} Статистика
-                </label>
-                <div style="display:flex; gap:.2rem;">
-                  <button type="button" class="move-up" style="margin:0; padding:.15rem .45rem; font-size:.75rem;">↑</button>
-                  <button type="button" class="move-down" style="margin:0; padding:.15rem .45rem; font-size:.75rem;">↓</button>
-                </div>
-              </div>
-
-              <div class="widget-item" data-key="comments" style="display:flex; align-items:center; justify-content:space-between; background:var(--surface); border:1px solid var(--line); padding:.4rem .65rem; border-radius:.5rem;">
-                <label style="display:flex; align-items:center; gap:.45rem; margin:0; cursor:pointer; color:var(--text);">
-                  {{ form.show_comments }} Свежие комментарии
-                </label>
-                <div style="display:flex; gap:.2rem;">
-                  <button type="button" class="move-up" style="margin:0; padding:.15rem .45rem; font-size:.75rem;">↑</button>
-                  <button type="button" class="move-down" style="margin:0; padding:.15rem .45rem; font-size:.75rem;">↓</button>
-                </div>
-              </div>
-            </div>
-
-            <label for="id_about_title">Заголовок «О блоге»</label>
+          <div style="background:var(--bg); border:1px solid var(--line); border-radius:var(--radius, 12px); padding:1.1rem;">
+            <h2 style="font-weight:700; font-size:.95rem; margin-bottom:.6rem; color:var(--accent);">4. «О блоге», порядок и цвет</h2>
+            <label for="id_about_title">Заголовок</label>
             {{ form.about_title }}
-            <label for="id_about_text">Текст «О блоге»</label>
+            <label for="id_about_text">Описание</label>
             {{ form.about_text }}
-          </div>
 
-          <div class="studio-box">
-            <h2>5. Акцентные цвета</h2>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
-              <div>
-                <label for="id_accent_dark" style="margin-top:0;">Тёмная тема</label>
-                {{ form.accent_dark }}
-                <div class="swatch-row">
-                  <button type="button" class="swatch-btn" data-target="id_accent_dark" data-color="#e0b084" style="background:#e0b084;"></button>
-                  <button type="button" class="swatch-btn" data-target="id_accent_dark" data-color="#4ade80" style="background:#4ade80;"></button>
-                  <button type="button" class="swatch-btn" data-target="id_accent_dark" data-color="#60a5fa" style="background:#60a5fa;"></button>
-                  <button type="button" class="swatch-btn" data-target="id_accent_dark" data-color="#c084fc" style="background:#c084fc;"></button>
-                  <button type="button" class="swatch-btn" data-target="id_accent_dark" data-color="#f87171" style="background:#f87171;"></button>
+            <div id="widgets-sortable" style="display:flex; flex-direction:column; gap:.4rem; margin-top:.75rem;">
+              <div class="widget-item" data-key="about" style="display:flex; align-items:center; justify-content:space-between; background:var(--surface); border:1px solid var(--line); padding:.4rem .65rem; border-radius:.45rem;">
+                <label style="display:flex; align-items:center; gap:.5rem; margin:0; cursor:pointer; color:var(--text);">{{ form.show_about }} О блоге</label>
+                <div style="display:flex; gap:.25rem;">
+                  <button type="button" class="move-up" style="margin:0; padding:.15rem .45rem; font-size:.75rem;">↑</button>
+                  <button type="button" class="move-down" style="margin:0; padding:.15rem .45rem; font-size:.75rem;">↓</button>
                 </div>
               </div>
-              <div>
-                <label for="id_accent_light" style="margin-top:0;">Светлая тема</label>
-                {{ form.accent_light }}
-                <div class="swatch-row">
-                  <button type="button" class="swatch-btn" data-target="id_accent_light" data-color="#9c6b3f" style="background:#9c6b3f;"></button>
-                  <button type="button" class="swatch-btn" data-target="id_accent_light" data-color="#16a34a" style="background:#16a34a;"></button>
-                  <button type="button" class="swatch-btn" data-target="id_accent_light" data-color="#2563eb" style="background:#2563eb;"></button>
-                  <button type="button" class="swatch-btn" data-target="id_accent_light" data-color="#7c3aed" style="background:#7c3aed;"></button>
-                  <button type="button" class="swatch-btn" data-target="id_accent_light" data-color="#dc2626" style="background:#dc2626;"></button>
+              <div class="widget-item" data-key="stats" style="display:flex; align-items:center; justify-content:space-between; background:var(--surface); border:1px solid var(--line); padding:.4rem .65rem; border-radius:.45rem;">
+                <label style="display:flex; align-items:center; gap:.5rem; margin:0; cursor:pointer; color:var(--text);">{{ form.show_stats }} Статистика</label>
+                <div style="display:flex; gap:.25rem;">
+                  <button type="button" class="move-up" style="margin:0; padding:.15rem .45rem; font-size:.75rem;">↑</button>
+                  <button type="button" class="move-down" style="margin:0; padding:.15rem .45rem; font-size:.75rem;">↓</button>
                 </div>
+              </div>
+              <div class="widget-item" data-key="comments" style="display:flex; align-items:center; justify-content:space-between; background:var(--surface); border:1px solid var(--line); padding:.4rem .65rem; border-radius:.45rem;">
+                <label style="display:flex; align-items:center; gap:.5rem; margin:0; cursor:pointer; color:var(--text);">{{ form.show_comments }} Комментарии</label>
+                <div style="display:flex; gap:.25rem;">
+                  <button type="button" class="move-up" style="margin:0; padding:.15rem .45rem; font-size:.75rem;">↑</button>
+                  <button type="button" class="move-down" style="margin:0; padding:.15rem .45rem; font-size:.75rem;">↓</button>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:.75rem; margin-top:.85rem;">
+              <div>
+                <label for="id_accent_dark" style="margin-top:0;">Акцент (тёмная)</label>
+                {{ form.accent_dark }}
+              </div>
+              <div>
+                <label for="id_accent_light" style="margin-top:0;">Акцент (светлая)</label>
+                {{ form.accent_light }}
               </div>
             </div>
           </div>
 
-          <div style="display:flex; gap:.6rem; flex-wrap:wrap;">
+          <div style="display:flex; gap:.5rem; flex-wrap:wrap;">
             <button type="submit" style="margin:0; flex:1;">Сохранить изменения</button>
-            <button type="submit" name="reset_defaults" value="1" style="margin:0; background:transparent; color:var(--muted); border:1px solid var(--line);" onclick="return confirm('Сбросить настройки по умолчанию?');">Сброс</button>
+            <button type="submit" name="reset_defaults" value="1" style="margin:0; background:transparent; color:var(--muted); border:1px solid var(--line);" onclick="return confirm('Сбросить настройки по умолчанию?');">Сбросить</button>
           </div>
         </div>
 
-        <!-- Правая колонка: Живой предпросмотр -->
-        <div class="preview-sticky">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:.5rem; gap:.5rem;">
-            <span style="font-size:.8rem; font-weight:700; color:var(--accent); text-transform:uppercase; letter-spacing:.04em;">
-              Предпросмотр (масштаб <span id="pv-scale-label">100%</span>)
-            </span>
-            <span id="pv-size-hint" style="font-size:.8rem; font-weight:700; color:var(--accent);"></span>
+        <!-- Живой предпросмотр справа -->
+        <div style="position:sticky; top:1rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:.5rem;">
+            <span style="font-size:.8125rem; font-weight:700; color:var(--accent); text-transform:uppercase; letter-spacing:.04em;">Предпросмотр</span>
+            <span id="drag-hud" style="font-size:.75rem; color:var(--muted);">Изменения видны сразу</span>
           </div>
-
-          <div class="preview-frame" id="pv-frame" data-pattern="{{ site_settings.bg_pattern }}">
-            <div class="pv-viewport" id="pv-viewport">
-              <div class="pv-stage" id="pv-stage">
-                <div class="pv-grid" id="pv-grid">
-
-                  <!-- Левая колонка превью + ручка ширины -->
-                  <div class="drag-col-wrap" id="pv-left-wrap">
-                    <div class="widget-card" style="flex:1; padding:1rem;">
-                      <div class="widget-card__title" style="font-size:.75rem;">Лента</div>
-                      <div style="display:flex; flex-direction:column; gap:.3rem; font-size:.82rem;">
-                        <div class="filter-link is-active" style="padding:.35rem .55rem;"><span>Все посты</span><span>{{ stats_posts_count }}</span></div>
-                        <div class="filter-link" style="padding:.35rem .55rem;"><span>С картинками</span></div>
-                        <div class="filter-link" style="padding:.35rem .55rem;"><span>Только текст</span></div>
-                      </div>
-                    </div>
-                    <div class="drag-bar-v" id="drag-left-w" title="Потяните влево/вправо для ширины левой колонки"></div>
+          <div id="live-stage" style="background:var(--bg); border:1px solid var(--line); border-radius:14px; padding:1rem; overflow:hidden;">
+            <div id="pv-grid" style="display:grid; gap:1rem; align-items:start;">
+              <div id="pv-left" class="widget-card" style="padding:.85rem;">
+                <div class="widget-card__title" style="font-size:.72rem;">Лента</div>
+                <div style="font-size:.8rem; color:var(--accent); font-weight:600; padding:.3rem .5rem; background:color-mix(in srgb, var(--accent) 12%, var(--bg)); border-radius:.35rem;">Все посты</div>
+                <div style="font-size:.8rem; color:var(--muted); padding:.3rem .5rem;">С картинками</div>
+              </div>
+              <div id="pv-posts" style="display:flex; flex-direction:column;">
+                <div class="pv-card" style="background:var(--surface); border:1px solid var(--line); overflow:hidden;">
+                  <div class="pv-media" style="position:relative; background:var(--bg); overflow:hidden; display:flex; align-items:center; justify-content:center;">
+                    <div style="width:100%; height:100%; background:linear-gradient(135deg, color-mix(in srgb, var(--accent) 28%, var(--surface)), var(--bg)); display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:.8rem;">Превью картинки</div>
                   </div>
-
-                  <!-- Центр (карточка поста + ручка высоты картинки) -->
-                  <div id="pv-feed" style="display:flex; flex-direction:column; min-width:0;">
-                    <article class="post-card" id="pv-card">
-                      <div id="pv-media" class="post-card__media" style="position:relative;">
-                        {% if latest_post and latest_post.image %}
-                          <img id="pv-img-bg" src="{{ latest_post.image.url }}" alt="" class="post-card__media-bg" draggable="false">
-                          <img id="pv-img-fg" src="{{ latest_post.image.url }}" alt="" class="post-card__media-fg" draggable="false">
-                        {% else %}
-                          <div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:.85rem;">Превью картинки поста</div>
-                        {% endif %}
-                        <div class="drag-handle-h" id="drag-img-h" title="Потяните вверх/вниз для высоты картинки"></div>
-                      </div>
-
-                      <div class="post-card__body" style="padding:1.1rem 1.35rem;">
-                        <div class="post-card__meta">
-                          <span>super_user0011</span><span>Сегодня</span>
-                        </div>
-                        <h3 class="post-card__title" style="font-size:1.15rem;">{% if latest_post %}{{ latest_post.title }}{% else %}Пример заголовка поста{% endif %}</h3>
-                        <p class="post-card__excerpt" style="font-size:.9rem;">{% if latest_post %}{{ latest_post.content }}{% else %}Здесь отображается краткий текст поста в общей ленте.{% endif %}</p>
-                        <div class="post-card__footer" id="pv-footer-bar">
-                          <span class="post-card__comments-count" id="pv-cmt-badge">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-                            <span>3</span>
-                          </span>
-                          <span class="post-card__readmore" id="pv-readmore">Открыть пост →</span>
-                        </div>
-                      </div>
-                    </article>
-                  </div>
-
-                  <!-- Правый сайдбар + ручка ширины -->
-                  <div class="drag-col-wrap" id="pv-right-wrap">
-                    <div class="drag-bar-v" id="drag-sidebar-w" title="Потяните влево/вправо для ширины правой колонки"></div>
-                    <div id="pv-right-col" style="flex:1; display:flex; flex-direction:column; gap:.9rem; min-width:0;">
-                      <div class="widget-card" data-pv-widget="about" style="padding:1rem;">
-                        <div class="widget-card__title" id="pv-about-title" style="font-size:.75rem;">{{ site_settings.about_title }}</div>
-                        <p id="pv-about-text" style="font-size:.82rem; color:var(--muted); white-space:pre-line;">{{ site_settings.about_text }}</p>
-                      </div>
-                      <div class="widget-card" data-pv-widget="stats" style="padding:1rem;">
-                        <div class="widget-card__title" style="font-size:.75rem;">Статистика</div>
-                        <div class="stat-grid">
-                          <div class="stat-box" style="padding:.55rem;"><div class="stat-box__num" style="font-size:1.15rem;">{{ stats_posts_count }}</div><div class="stat-box__label">Постов</div></div>
-                          <div class="stat-box" style="padding:.55rem;"><div class="stat-box__num" style="font-size:1.15rem;">{{ stats_users_count }}</div><div class="stat-box__label">Людей</div></div>
-                        </div>
-                      </div>
-                      <div class="widget-card" data-pv-widget="comments" style="padding:1rem;">
-                        <div class="widget-card__title" style="font-size:.75rem;">Свежие комментарии</div>
-                        <div style="font-size:.8rem; color:var(--muted);">Пример комментария...</div>
-                      </div>
+                  <div style="padding:1rem;">
+                    <div style="font-weight:700; font-size:1rem; color:var(--text);">Пример заголовка поста</div>
+                    <div style="font-size:.85rem; color:var(--muted); margin-top:.25rem;">Так выглядит текст в ленте с поддержкой Markdown и выбранным скруглением.</div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:.75rem; padding-top:.5rem; border-top:1px solid var(--line); font-size:.8rem; color:var(--muted);">
+                      <span class="pv-cmt" style="display:inline-flex; align-items:center; gap:.3rem;">💬 4</span>
+                      <span class="pv-readmore" style="color:var(--accent); font-weight:600; margin-left:auto;">Открыть пост →</span>
                     </div>
                   </div>
-
                 </div>
-
-                <!-- Превью подвала -->
-                <div style="margin-top:1.1rem; padding-top:.7rem; border-top:1px solid var(--line); display:flex; justify-content:space-between; font-size:.8rem; color:var(--muted);">
-                  <span id="pv-footer-text">{{ site_settings.footer_text }}</span>
-                  <span style="color:var(--accent);">Наверх ↑</span>
+              </div>
+              <div id="pv-right" style="display:flex; flex-direction:column; gap:.75rem;">
+                <div id="pv-w-about" class="widget-card" style="padding:.85rem;">
+                  <div id="pv-about-title" class="widget-card__title" style="font-size:.72rem;">{{ site_settings.about_title }}</div>
+                  <div id="pv-about-text" style="font-size:.8rem; color:var(--muted); white-space:pre-line;">{{ site_settings.about_text }}</div>
+                </div>
+                <div id="pv-w-stats" class="widget-card" style="padding:.85rem;">
+                  <div class="widget-card__title" style="font-size:.72rem;">Статистика</div>
+                  <div style="font-size:.8rem; color:var(--text);">Постов: <strong>{{ stats_posts_count }}</strong> · Людей: <strong>{{ stats_users_count }}</strong></div>
+                </div>
+                <div id="pv-w-comments" class="widget-card" style="padding:.85rem;">
+                  <div class="widget-card__title" style="font-size:.72rem;">Свежие комментарии</div>
+                  <div style="font-size:.78rem; color:var(--muted);">Последние обсуждения...</div>
                 </div>
               </div>
             </div>
@@ -351,232 +184,167 @@
     </form>
   </div>
 
-  <!-- ВКЛАДКА 2: УПРАВЛЕНИЕ ПОСТАМИ -->
-  <div id="tab-posts" style="display:none;">
-    <div class="posts-manage-grid">
-      <form method="post" enctype="multipart/form-data" style="max-width:100%; background:var(--bg);">
+  <!-- ВКЛАДКА 2: ПОСТЫ (СОЗДАНИЕ + РЕДАКТИРОВАНИЕ + УДАЛЕНИЕ) -->
+  <div id="tab-posts" style="{% if active_tab != 'posts' %}display:none;{% endif %}">
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:1.5rem; align-items:start;">
+      <form method="post" enctype="multipart/form-data" style="max-width:100%;">
         {% csrf_token %}
-        <input type="hidden" name="action" value="create_post">
-        <h2 style="font-size:1rem; font-weight:700; color:var(--accent); margin:0 0 .75rem;">Новый пост</h2>
+        {% if editing_post %}
+          <input type="hidden" name="action" value="edit_post">
+          <input type="hidden" name="post_id" value="{{ editing_post.pk }}">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:.5rem;">
+            <h2 style="font-weight:700; font-size:1.05rem; color:var(--accent); margin:0;">Редактирование поста</h2>
+            <a href="/studio/?tab=posts" style="font-size:.8rem; color:var(--muted);">Отмена ✕</a>
+          </div>
+        {% else %}
+          <input type="hidden" name="action" value="create_post">
+          <h2 style="font-weight:700; font-size:1.05rem; margin-bottom:.5rem; color:var(--accent);">Новый пост</h2>
+        {% endif %}
+
         <label for="id_title">Заголовок</label>
         {{ post_form.title }}
-        <label for="id_content">Текст</label>
+
+        <label for="id_content">Текст (поддерживается Markdown: **жирный**, *курсив*, - список, > цитата)</label>
         {{ post_form.content }}
-        <label for="id_image">Картинка (необязательно)</label>
-        {{ post_form.image }}
-        <button type="submit" style="width:100%;">Опубликовать пост</button>
+
+        <label for="id_image">Картинка</label>
+        {% if editing_post and editing_post.image %}
+          <div style="margin:.4rem 0; display:flex; align-items:center; gap:.75rem;">
+            <img src="{{ editing_post.image.url }}" alt="" style="width:56px; height:56px; object-fit:cover; border-radius:.4rem; border:1px solid var(--line);">
+            <label style="display:inline-flex; align-items:center; gap:.4rem; margin:0; font-size:.8rem; color:#f87171; cursor:pointer;">
+              <input type="checkbox" name="remove_image" value="1"> Удалить картинку
+            </label>
+          </div>
+        {% endif %}
+        <input type="file" name="image" id="id_image" accept="image/*" style="font-size:.8125rem; color:var(--muted); margin-top:.25rem;">
+
+        <button type="submit" style="margin-top:1rem;">
+          {% if editing_post %}Сохранить изменения поста{% else %}Опубликовать пост{% endif %}
+        </button>
       </form>
 
-      <div style="display:flex; flex-direction:column; gap:.65rem;">
-        <h2 style="font-size:1rem; font-weight:700; color:var(--accent); margin:0 0 .25rem;">Опубликованные посты</h2>
-        {% for p in posts %}
-          <div class="post-row-item">
-            <div>
-              <a href="{% url 'post_detail' p.pk %}" style="font-weight:700; color:var(--text); text-decoration:none;">{{ p.title }}</a>
-              <div style="font-size:.75rem; color:var(--muted);">{{ p.created_at|date:"d.m.Y H:i" }} · Комментариев: {{ p.comments.count }}</div>
+      <div style="background:var(--surface); border:1px solid var(--line); border-radius:var(--radius, 12px); padding:1.25rem;">
+        <h2 style="font-weight:700; font-size:1.05rem; margin-bottom:.75rem; color:var(--accent);">Все посты ({{ posts|length }})</h2>
+        <div style="display:flex; flex-direction:column; gap:.65rem;">
+          {% for p in posts %}
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:.75rem; background:var(--bg); border:1px solid var(--line); padding:.65rem .85rem; border-radius:.5rem;">
+              <div style="min-width:0;">
+                <a href="{% url 'post_detail' p.pk %}" style="font-weight:600; font-size:.9rem; color:var(--text); text-decoration:none; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ p.title }}</a>
+                <span style="font-size:.75rem; color:var(--muted);">{{ p.created_at|date:"d.m.Y H:i" }} · 💬 {{ p.comments.count }}</span>
+              </div>
+              <div style="display:flex; gap:.4rem; flex-shrink:0;">
+                <a href="/studio/?edit_post={{ p.pk }}" style="padding:.3rem .65rem; font-size:.75rem; border-radius:.375rem; border:1px solid var(--accent); color:var(--accent); text-decoration:none; font-weight:600;">Изменить</a>
+                <form method="post" style="background:transparent; border:none; padding:0; margin:0; max-width:none;" onsubmit="return confirm('Удалить пост «{{ p.title }}»?');">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="delete_post">
+                  <input type="hidden" name="post_id" value="{{ p.pk }}">
+                  <button type="submit" style="margin:0; padding:.3rem .65rem; font-size:.75rem; background:#dc2626; color:#fff;">Удалить</button>
+                </form>
+              </div>
             </div>
-            <form method="post" style="margin:0; padding:0; border:none; background:transparent;">
-              {% csrf_token %}
-              <input type="hidden" name="action" value="delete_post">
-              <input type="hidden" name="post_id" value="{{ p.pk }}">
-              <button type="submit" style="margin:0; background:#ef4444; color:#fff; padding:.35rem .75rem; font-size:.78rem;" onclick="return confirm('Удалить пост «{{ p.title|escapejs }}»?');">Удалить</button>
-            </form>
-          </div>
-        {% empty %}
-          <p style="color:var(--muted); font-size:.875rem;">Постов пока нет.</p>
-        {% endfor %}
+          {% empty %}
+            <p style="font-size:.875rem; color:var(--muted);">Постов пока нет.</p>
+          {% endfor %}
+        </div>
       </div>
     </div>
   </div>
 </div>
 
-<script>
-  let currentScale = 1;
+<style>
+  .tab-btn { padding:.45rem .85rem; font-size:.8125rem; border-radius:.375rem; background:var(--bg); color:var(--muted); border:1px solid var(--line); }
+  .tab-btn.is-active { background:var(--accent); color:var(--accent-text); border-color:var(--accent); }
+</style>
 
-  // Вкладки
-  document.querySelectorAll('.studio-tab').forEach(btn => {
+<script>
+  document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.studio-tab').forEach(b => b.classList.remove('is-active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('is-active'));
       btn.classList.add('is-active');
       const target = btn.dataset.tab;
       document.getElementById('tab-design').style.display = target === 'design' ? 'block' : 'none';
       document.getElementById('tab-posts').style.display = target === 'posts' ? 'block' : 'none';
-      if (target === 'design') updatePreview();
-    });
-  });
-
-  // Палитры кружочков
-  document.querySelectorAll('.swatch-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const inp = document.getElementById(btn.dataset.target);
-      if (inp) { inp.value = btn.dataset.color; updatePreview(); }
     });
   });
 
   function updatePreview() {
-    const getVal = id => document.getElementById('id_' + id)?.value;
-    const getChk = id => document.getElementById('id_' + id)?.checked;
+    const pos = document.getElementById('id_sidebar_position').value;
+    const showLeft = document.getElementById('id_show_left_nav').checked;
+    const imgH = document.getElementById('id_post_image_height').value;
+    const radius = document.getElementById('id_card_radius').value;
+    const showCmt = document.getElementById('id_show_comments_icon').checked;
+    const cmtSize = document.getElementById('id_comments_icon_size').value;
+    const showRead = document.getElementById('id_show_readmore').checked;
 
-    ['container_width', 'left_sidebar_width', 'sidebar_width', 'post_image_height', 'card_radius', 'posts_gap', 'comments_icon_size'].forEach(k => {
-      const el = document.getElementById('val_' + k);
-      if (el) el.textContent = getVal(k);
-    });
-
-    const pos = getVal('sidebar_position');
-    const showLeft = getChk('show_left_nav');
-    const leftW = parseInt(getVal('left_sidebar_width'), 10) || 220;
-    const rightW = parseInt(getVal('sidebar_width'), 10) || 300;
-    let contW = parseInt(getVal('container_width'), 10) || 1260;
-
-    // Не даём центральной колонке сжаться в узкую полоску при 3 колонках
-    const minCenter = 440;
-    if (pos === 'both' && showLeft) {
-      const minAllowed = leftW + rightW + minCenter;
-      if (contW < minAllowed) {
-        contW = minAllowed;
-        document.getElementById('id_container_width').value = contW;
-        document.getElementById('val_container_width').textContent = contW;
-      }
-    }
-
-    const viewport = document.getElementById('pv-viewport');
-    const stage = document.getElementById('pv-stage');
     const pvGrid = document.getElementById('pv-grid');
-    const pvLeft = document.getElementById('pv-left-wrap');
-    const pvRight = document.getElementById('pv-right-wrap');
+    const pvLeft = document.getElementById('pv-left');
+    const pvRight = document.getElementById('pv-right');
 
-    document.getElementById('pv-frame').setAttribute('data-pattern', getVal('bg_pattern'));
-    document.getElementById('pv-footer-text').textContent = getVal('footer_text');
-
-    pvLeft.style.display = (pos === 'both' && showLeft) ? 'flex' : 'none';
+    pvLeft.style.display = (pos === 'both' && showLeft) ? 'block' : 'none';
     pvRight.style.display = (pos === 'hidden') ? 'none' : 'flex';
     pvRight.style.order = (pos === 'left') ? '-1' : '0';
 
-    if (pos === 'both' && showLeft) {
-      pvGrid.style.gridTemplateColumns = `${leftW}px minmax(0, 1fr) ${rightW}px`;
-    } else if (pos === 'left') {
-      pvGrid.style.gridTemplateColumns = `${rightW}px minmax(0, 1fr)`;
-    } else if (pos === 'right' || (pos === 'both' && !showLeft)) {
-      pvGrid.style.gridTemplateColumns = `minmax(0, 1fr) ${rightW}px`;
-    } else {
-      pvGrid.style.gridTemplateColumns = 'minmax(0, 1fr)';
-    }
+    if (pos === 'hidden') pvGrid.style.gridTemplateColumns = '1fr';
+    else if (pos === 'both' && showLeft) pvGrid.style.gridTemplateColumns = '150px minmax(0, 1fr) 180px';
+    else if (pos === 'left') pvGrid.style.gridTemplateColumns = '180px minmax(0, 1fr)';
+    else pvGrid.style.gridTemplateColumns = 'minmax(0, 1fr) 180px';
 
-    const imgH = getVal('post_image_height');
-    const imgFit = getVal('post_image_fit');
-    const rad = getVal('card_radius');
-    const cmtSize = getVal('comments_icon_size');
-
-    const media = document.getElementById('pv-media');
-    media.style.height = imgH + 'px';
-    const bgImg = document.getElementById('pv-img-bg');
-    const fgImg = document.getElementById('pv-img-fg');
-    if (bgImg) bgImg.style.display = (imgFit === 'blur_fill') ? 'block' : 'none';
-    if (fgImg) fgImg.style.objectFit = (imgFit === 'blur_fill') ? 'contain' : imgFit;
-
-    document.getElementById('pv-card').style.borderRadius = rad + 'px';
-    document.querySelectorAll('#pv-frame .widget-card').forEach(w => w.style.borderRadius = rad + 'px');
-
-    const cmtBadge = document.getElementById('pv-cmt-badge');
-    cmtBadge.style.display = getChk('show_comments_badge') ? 'inline-flex' : 'none';
-    cmtBadge.style.fontSize = cmtSize + 'px';
-    const svg = cmtBadge.querySelector('svg');
-    if (svg) { svg.style.width = cmtSize + 'px'; svg.style.height = cmtSize + 'px'; }
-    document.getElementById('pv-readmore').style.display = getChk('show_readmore') ? 'inline' : 'none';
-
-    document.getElementById('pv-about-title').textContent = getVal('about_title');
-    document.getElementById('pv-about-text').textContent = getVal('about_text');
-
-    const rightCol = document.getElementById('pv-right-col');
-    document.getElementById('id_widgets_order').value.split(',').forEach(k => {
-      const wEl = rightCol.querySelector(`[data-pv-widget="${k.trim()}"]`);
-      if (wEl) {
-        rightCol.appendChild(wEl);
-        wEl.style.display = getChk('show_' + k.trim()) ? 'block' : 'none';
-      }
+    document.querySelectorAll('.pv-media').forEach(el => el.style.height = Math.min(imgH, 240) + 'px');
+    document.querySelectorAll('.pv-card').forEach(el => el.style.borderRadius = radius + 'px');
+    document.querySelectorAll('.pv-cmt').forEach(el => {
+      el.style.display = showCmt ? 'inline-flex' : 'none';
+      el.style.fontSize = cmtSize + 'px';
     });
+    document.querySelectorAll('.pv-readmore').forEach(el => el.style.display = showRead ? 'inline' : 'none');
 
-    document.documentElement.style.setProperty('--accent-dark', getVal('accent_dark'));
-    document.documentElement.style.setProperty('--accent-light', getVal('accent_light'));
-
-    // Масштабирование виртуального экрана сайта (contW) внутрь рамки предпросмотра
-    stage.style.width = contW + 'px';
-    const availW = viewport.clientWidth || contW;
-    currentScale = Math.min(1, availW / contW);
-    stage.style.transform = `scale(${currentScale})`;
-    viewport.style.height = (stage.offsetHeight * currentScale) + 'px';
-    document.getElementById('pv-scale-label').textContent = Math.round(currentScale * 100) + '%';
+    document.getElementById('pv-about-title').textContent = document.getElementById('id_about_title').value;
+    document.getElementById('pv-about-text').textContent = document.getElementById('id_about_text').value;
+    document.getElementById('pv-w-about').style.display = document.getElementById('id_show_about').checked ? 'block' : 'none';
+    document.getElementById('pv-w-stats').style.display = document.getElementById('id_show_stats').checked ? 'block' : 'none';
+    document.getElementById('pv-w-comments').style.display = document.getElementById('id_show_comments').checked ? 'block' : 'none';
   }
 
-  document.querySelectorAll('#tab-design input, #tab-design select, #tab-design textarea').forEach(el => {
-    el.style.width = el.type === 'checkbox' || el.type === 'color' ? '' : '100%';
-    el.addEventListener('input', updatePreview);
-    el.addEventListener('change', updatePreview);
+  ['container_width', 'left_sidebar_width', 'sidebar_width', 'post_image_height', 'card_radius', 'posts_gap', 'comments_icon_size'].forEach(id => {
+    const input = document.getElementById('id_' + id);
+    const label = document.getElementById('val_' + id);
+    if (input && label) {
+      input.style.width = '100%';
+      input.addEventListener('input', () => { label.textContent = input.value; updatePreview(); });
+    }
   });
 
-  // Сортировка виджетов стрелками
-  const sortList = document.getElementById('widgets-sortable');
+  ['id_sidebar_position', 'id_show_left_nav', 'id_bg_pattern', 'id_post_image_fit', 'id_show_comments_icon', 'id_show_readmore', 'id_about_title', 'id_about_text', 'id_show_about', 'id_show_stats', 'id_show_comments'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', updatePreview);
+  });
+
+  const list = document.getElementById('widgets-sortable');
   const orderInput = document.getElementById('id_widgets_order');
   function syncOrder() {
-    orderInput.value = Array.from(sortList.querySelectorAll('.widget-item')).map(el => el.dataset.key).join(',');
-    updatePreview();
+    const keys = Array.from(list.querySelectorAll('.widget-item')).map(el => el.dataset.key);
+    orderInput.value = keys.join(',');
+    keys.forEach(k => {
+      const w = document.getElementById('pv-w-' + k);
+      if (w) document.getElementById('pv-right').appendChild(w);
+    });
   }
   if (orderInput.value) {
     orderInput.value.split(',').forEach(k => {
-      const el = sortList.querySelector(`[data-key="${k.trim()}"]`);
-      if (el) sortList.appendChild(el);
+      const el = list.querySelector(`[data-key="${k.trim()}"]`);
+      if (el) list.appendChild(el);
     });
   }
-  sortList.addEventListener('click', e => {
+  list.addEventListener('click', (e) => {
     const item = e.target.closest('.widget-item');
     if (!item) return;
     if (e.target.classList.contains('move-up') && item.previousElementSibling) {
-      sortList.insertBefore(item, item.previousElementSibling); syncOrder();
+      list.insertBefore(item, item.previousElementSibling);
+      syncOrder();
     } else if (e.target.classList.contains('move-down') && item.nextElementSibling) {
-      sortList.insertBefore(item.nextElementSibling, item); syncOrder();
+      list.insertBefore(item.nextElementSibling, item);
+      syncOrder();
     }
   });
-
-  // Надёжное перетаскивание мышкой (mousedown + window mousemove)
-  function attachDrag(handleId, inputId, axis, invert) {
-    const handle = document.getElementById(handleId);
-    const input = document.getElementById('id_' + inputId);
-    const hint = document.getElementById('pv-size-hint');
-    if (!handle || !input) return;
-
-    handle.addEventListener('mousedown', e => {
-      e.preventDefault();
-      e.stopPropagation();
-      handle.classList.add('is-dragging');
-      const startPos = axis === 'y' ? e.clientY : e.clientX;
-      const startVal = parseInt(input.value, 10);
-      const min = parseInt(input.min, 10);
-      const max = parseInt(input.max, 10);
-
-      function onMove(ev) {
-        const rawDelta = (axis === 'y' ? ev.clientY : ev.clientX) - startPos;
-        const scaledDelta = Math.round(rawDelta / (currentScale || 1));
-        const next = Math.min(max, Math.max(min, startVal + (invert ? -scaledDelta : scaledDelta)));
-        input.value = next;
-        hint.textContent = `${next} px`;
-        updatePreview();
-      }
-      function onUp() {
-        handle.classList.remove('is-dragging');
-        hint.textContent = '';
-        window.removeEventListener('mousemove', onMove);
-        window.removeEventListener('mouseup', onUp);
-      }
-      window.addEventListener('mousemove', onMove);
-      window.addEventListener('mouseup', onUp);
-    });
-  }
-
-  attachDrag('drag-img-h', 'post_image_height', 'y', false);
-  attachDrag('drag-left-w', 'left_sidebar_width', 'x', false);
-  attachDrag('drag-sidebar-w', 'sidebar_width', 'x', true);
-
-  window.addEventListener('resize', updatePreview);
   updatePreview();
 </script>
 {% endblock %}
