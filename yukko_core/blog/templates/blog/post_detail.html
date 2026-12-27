@@ -1,19 +1,27 @@
 {% extends "base.html" %}
-{% load markdown_extras %}
+{% load static %}
 
 {% block head_title %}{{ post.title }} — Yukko blog{% endblock %}
-{% block og_title %}{{ post.title }} — Yukko blog{% endblock %}
-{% block og_description %}{{ post.content|truncatechars:160 }}{% endblock %}
-{% block og_image %}{% if post.image %}{{ request.scheme }}://{{ request.get_host }}{{ post.image.url }}{% endif %}{% endblock %}
+
+{% block meta_tags %}
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="{{ post.title }}">
+  <meta property="og:description" content="{{ post.content|truncatechars:160 }}">
+  {% if post.image %}
+    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ post.image.url }}">
+  {% endif %}
+{% endblock %}
 
 {% block content %}
-<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
-  <a href="{% url 'post_list' %}" style="font-size:.875rem; color:var(--muted); text-decoration:none; display:inline-flex; align-items:center; gap:.35rem;">
-    ← Все посты
+<div class="post-detail-topbar">
+  <a href="{% url 'post_list' %}" class="post-back-link">
+    <span data-i18n="back_to_posts">← Все посты</span>
   </a>
+
   {% if is_yukko_owner %}
-    <a href="{% url 'studio' %}?edit_post={{ post.pk }}" style="font-size:.8125rem; color:var(--accent); border:1px solid var(--accent); padding:.3rem .7rem; border-radius:.375rem; text-decoration:none; font-weight:600;">
-      ✏ Редактировать пост
+    <a href="{% url 'studio' %}?edit={{ post.pk }}#posts-tab" class="post-edit-btn">
+      <span>✎</span>
+      <span data-i18n="edit_post">Редактировать пост</span>
     </a>
   {% endif %}
 </div>
@@ -26,45 +34,50 @@
   {% endif %}
 
   <div class="post-card__body">
-    <div class="post-card__meta" style="align-items:center;">
-      <span style="display:inline-flex; align-items:center; gap:.5rem;">
+    <div class="post-detail__author-row">
+      <div class="post-detail__author">
         {% if post.author.profile.avatar %}
-          <img src="{{ post.author.profile.avatar.url }}" alt="{{ post.author.username }}" style="width:24px; height:24px; border-radius:50%; object-fit:cover;">
+          <img src="{{ post.author.profile.avatar.url }}" alt="{{ post.author.username }}" class="post-detail__avatar">
+        {% else %}
+          <div class="post-detail__avatar-fallback">{{ post.author.username|first|upper }}</div>
         {% endif %}
-        <strong>{{ post.author.username }}</strong>
-      </span>
-      <time>
-        {{ post.created_at|date:"d.m.Y H:i" }}
-        {% if post.updated_at|date:"d.m.Y H:i" != post.created_at|date:"d.m.Y H:i" %}
-          · <span style="opacity:.75;">изм. {{ post.updated_at|date:"d.m.Y H:i" }}</span>
-        {% endif %}
-      </time>
+        <div class="post-detail__author-info">
+          <span class="post-detail__author-name">{{ post.author.username }}</span>
+          <div class="post-detail__dates">
+            <time>{{ post.created_at|date:"d.m.Y H:i" }}</time>
+            {% if post.updated_at and post.updated_at|date:"d.m.Y H:i" != post.created_at|date:"d.m.Y H:i" %}
+              <span class="post-detail__edited">· <span data-i18n="edited_at">изм.</span> {{ post.updated_at|date:"d.m.Y H:i" }}</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
     </div>
-    <h1 class="post-card__title" style="font-size:1.5rem; margin-bottom:1rem;">{{ post.title }}</h1>
-    <div class="post-card__content md-body">{{ post.content|render_md }}</div>
+
+    <h1 class="post-detail__title">{{ post.title }}</h1>
+    <div class="post-card__content">{{ post.content|linebreaksbr }}</div>
   </div>
 </article>
 
 <section id="comments" class="mt-8">
   <h2 class="text-lg font-semibold mb-4" style="color:var(--text)">
-    Комментарии ({{ comments|length }})
+    <span data-i18n="comments_heading">Комментарии</span> ({{ comments|length }})
   </h2>
 
   {% if user.is_authenticated %}
     {% if user.is_active %}
       <form method="post" style="max-width:100%; margin-bottom:1.75rem;">
         {% csrf_token %}
-        <label for="id_text" style="margin-top:0;">Ваш комментарий</label>
+        <label for="id_text" style="margin-top:0;" data-i18n="your_comment">Ваш комментарий</label>
         {{ form.text }}
-        <button type="submit">Отправить</button>
+        <button type="submit" data-i18n="send_btn">Отправить</button>
       </form>
     {% else %}
-      <p class="text-sm mb-6" style="color:#ef4444">Ваш аккаунт заблокирован.</p>
+      <p class="text-sm mb-6" style="color:#ef4444" data-i18n="account_blocked">Ваш аккаунт заблокирован.</p>
     {% endif %}
   {% else %}
     <div class="widget-card mb-6" style="padding:1rem 1.25rem;">
       <p class="text-sm" style="color:var(--muted)">
-        <a href="{% url 'account_login' %}" style="color:var(--accent); text-decoration:underline; font-weight:600;">Войдите</a>, чтобы оставить комментарий.
+        <a href="{% url 'account_login' %}" style="color:var(--accent); text-decoration:underline; font-weight:600;" data-i18n="login_link">Войдите</a><span data-i18n="login_to_comment">, чтобы оставить комментарий.</span>
       </p>
     </div>
   {% endif %}
@@ -72,31 +85,29 @@
   <div class="space-y-4">
     {% for c in comments %}
       <div class="comment" style="display:flex; justify-content:space-between; align-items:flex-start; gap:.75rem;">
-        <div style="display:flex; gap:.65rem; align-items:flex-start;">
+        <div style="display:flex; gap:.75rem; align-items:flex-start; min-width:0; flex:1;">
           {% if c.author.profile.avatar %}
-            <img src="{{ c.author.profile.avatar.url }}" alt="{{ c.author.username }}" style="width:32px; height:32px; border-radius:50%; object-fit:cover; flex-shrink:0; margin-top:.15rem;">
+            <img src="{{ c.author.profile.avatar.url }}" alt="{{ c.author.username }}" style="width:2rem; height:2rem; border-radius:50%; object-fit:cover; flex-shrink:0; margin-top:.15rem;">
           {% else %}
-            <div style="width:32px; height:32px; border-radius:50%; background:var(--surface); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:.8rem; font-weight:700; color:var(--accent); flex-shrink:0; margin-top:.15rem;">
-              {{ c.author.username|slice:":1"|upper }}
+            <div style="width:2rem; height:2rem; border-radius:50%; background:var(--surface); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:.75rem; font-weight:700; color:var(--accent); flex-shrink:0; margin-top:.15rem;">
+              {{ c.author.username|first|upper }}
             </div>
           {% endif %}
-          <div>
-            <p>{{ c.text }}</p>
+          <div style="min-width:0; flex:1;">
+            <p style="word-break:break-word;">{{ c.text }}</p>
             <p class="meta">{{ c.author.username }} · {{ c.created_at|date:"d.m.Y H:i" }}</p>
           </div>
         </div>
 
-        {% if is_yukko_owner or user == c.author %}
-          <form method="post" action="{% url 'delete_comment' c.pk %}" style="background:transparent; border:none; padding:0; margin:0; max-width:none;" onsubmit="return confirm('Удалить этот комментарий?');">
+        {% if is_yukko_owner or c.author == user %}
+          <form method="post" action="{% url 'delete_comment' c.pk %}" style="background:transparent; border:none; padding:0; margin:0; max-width:none; flex-shrink:0;">
             {% csrf_token %}
-            <button type="submit" title="Удалить комментарий" style="margin:0; padding:.2rem .5rem; font-size:.75rem; background:transparent; color:#f87171; border:1px solid rgba(248,113,113,.35);">
-              ✕
-            </button>
+            <button type="submit" title="Удалить комментарий" style="margin:0; padding:.2rem .5rem; background:transparent; color:var(--muted); border:1px solid var(--line); font-size:.75rem;" onclick="return confirm('Удалить этот комментарий?');">✕</button>
           </form>
         {% endif %}
       </div>
     {% empty %}
-      <p class="text-sm" style="color:var(--muted)">Пока нет комментариев. Будьте первым!</p>
+      <p class="text-sm" style="color:var(--muted)" data-i18n="no_comments">Пока нет комментариев. Будьте первым!</p>
     {% endfor %}
   </div>
 </section>

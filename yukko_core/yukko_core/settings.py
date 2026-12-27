@@ -26,7 +26,16 @@ SECRET_KEY = os.getenv('SECRET_KEY')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
+ALLOWED_HOSTS = [
+    h.strip() for h in os.getenv('ALLOWED_HOSTS', '127.0.0.1,localhost').split(',') if h.strip()
+]
+CSRF_TRUSTED_ORIGINS = [
+    'https://*.2na.am',
+    'https://*.tuna.am',
+    'https://*.tuna.free',
+] + [
+    u.strip() for u in os.getenv('CSRF_TRUSTED_ORIGINS', '').split(',') if u.strip()
+]
 
 
 # Application definition
